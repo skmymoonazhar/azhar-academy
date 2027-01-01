@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Azhar Academy</title></head>
+<body style="margin:0;background:#0f172a;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">
+<p>আজহার একাডেমি লোড হচ্ছে...</p>
+<script>
+fetch('../index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){document.open();document.write(h);document.close();});
+</script>
+</body></html>
