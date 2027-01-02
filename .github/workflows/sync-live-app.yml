@@ -1,0 +1,32 @@
+name: Auto Deploy Azhar Academy Live App
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'live_payload.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack v5.0 live_payload.zip to index.html and app/index.html
+        run: |
+          unzip -o live_payload.zip -d /tmp/unpacked
+          cp /tmp/unpacked/index.html index.html
+          mkdir -p app
+          cp /tmp/unpacked/index.html app/index.html
+
+      - name: Commit and push updated live pages
+        run: |
+          git config user.name "Azhar Academy Auto-Deploy"
+          git config user.email "actions@github.com"
+          git add index.html app/index.html
+          git diff --cached --quiet || git commit -m "Auto-deploy Azhar Academy live app (index.html + app/index.html)"
+          git push
