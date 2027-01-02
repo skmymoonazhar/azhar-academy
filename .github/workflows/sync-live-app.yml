@@ -3,8 +3,13 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'live_payload.zip'
+      - '.github/workflows/sync-live-app.yml'
   workflow_dispatch:
+    inputs:
+      drive_file_id:
+        description: 'Google Drive File ID of AzharAcademy index.html'
+        required: false
+        default: '19oXSXbLG0FHpTcwiusiluGqF64qHFVOt'
 
 permissions:
   contents: write
@@ -16,17 +21,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unpack v5.0 live_payload.zip to index.html and app/index.html
+      - name: Download Azhar Academy v5.0 HTML and publish to index.html and app/index.html
+        env:
+          FILE_ID: ${{ github.event.inputs.drive_file_id || '19oXSXbLG0FHpTcwiusiluGqF64qHFVOt' }}
         run: |
-          unzip -o live_payload.zip -d /tmp/unpacked
-          cp /tmp/unpacked/index.html index.html
-          mkdir -p app
-          cp /tmp/unpacked/index.html app/index.html
+          curl -fsSL "https://drive.google.com/uc?export=download&id=${FILE_ID}" -o /tmp/azhar_v5.html
+          grep -q "<!DOCTYPE html>" /tmp/azhar_v5.html
+          python3 -c '
+          import os
+          s = open("/tmp/azhar_v5.html", encoding="utf-8").read()
+          meta = "<meta http-equiv=\"Cache-Control\" content=\"no-cache, no-store, must-revalidate\"><meta http-equiv=\"Pragma\" content=\"no-cache\"><meta http-equiv=\"Expires\" content=\"0\">"
+          if "no-cache" not in s.lower():
+              s = s.replace("<head>", "<head>\n" + meta, 1)
+          open("index.html", "w", encoding="utf-8").write(s)
+          os.makedirs("app", exist_ok=True)
+          open("app/index.html", "w", encoding="utf-8").write(s)
+          '
 
       - name: Commit and push updated live pages
         run: |
           git config user.name "Azhar Academy Auto-Deploy"
           git config user.email "actions@github.com"
           git add index.html app/index.html
-          git diff --cached --quiet || git commit -m "Auto-deploy Azhar Academy live app (index.html + app/index.html)"
+          git diff --cached --quiet || git commit -m "Deploy Azhar Academy v5.0 live to index.html and app/index.html"
           git push
