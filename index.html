@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0F172A" />
@@ -512,7 +513,763 @@
     .mini-btn.wa { background: #ECFDF5; border-color: #6EE7B7; color: #047857; }
     .mini-btn.sms { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
     .mini-btn.dark { background: #0F172A; border-color: #0F172A; color: #fff; }
+
+    /* ==================== v4.0 3D BOOK FLIPBOOK READER ==================== */
+    .reader-mode-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:8px 14px; background:#F8FAFC; border-bottom:1px solid var(--line); }
+    .rm-btn { border:1px solid var(--line); background:#fff; color:var(--muted); font-family:inherit; font-size:11.5px; font-weight:700; padding:7px 6px; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; transition:all .18s ease; }
+    .rm-btn.active { background:#0F172A; color:#fff; border-color:#0F172A; box-shadow:0 4px 10px rgba(15,23,42,.16); }
+    .paper-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 14px; background:#F1F5F9; border-bottom:1px solid var(--line); font-size:11.5px; }
+    .paper-dots { display:flex; gap:6px; align-items:center; }
+    .p-dot { width:22px; height:22px; border-radius:50%; border:2px solid #CBD5E1; cursor:pointer; transition:transform .15s; }
+    .p-dot.active { border-color:#1E3A8A; transform:scale(1.12); box-shadow:0 0 0 2px rgba(30,58,138,.2); }
+    .book-stage { flex:1; overflow:hidden; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:14px 12px; perspective:1400px; background:linear-gradient(135deg,#E2E8F0,#CBD5E1); user-select:none; }
+    .book-leaf { width:100%; max-width:540px; height:100%; background:#FFFDF7; border-radius:4px 14px 14px 4px; box-shadow:-6px 0 12px rgba(15,23,42,.14) inset, 0 12px 28px rgba(15,23,42,.18), 4px 0 0 #E2E8F0, 7px 0 0 #CBD5E1; border:1px solid #E2E8F0; border-left:5px solid #1E3A8A; padding:18px 18px 16px 22px; display:flex; flex-direction:column; overflow:hidden; transform-origin:left center; transition:transform .38s cubic-bezier(.22,.61,.36,1), opacity .28s ease; position:relative; }
+    .book-leaf.theme-sepia { background:#F8F1E3; color:#3B2F2F; border-color:#E5D5B8; border-left-color:#92400E; }
+    .book-leaf.theme-night { background:#111827; color:#E5E7EB; border-color:#1F2937; border-left-color:#38BDF8; box-shadow:-6px 0 12px rgba(0,0,0,.4) inset, 0 12px 28px rgba(0,0,0,.45); }
+    .book-leaf.flip-next { transform:rotateY(-22deg) translateX(-14px); opacity:.35; }
+    .book-leaf.flip-prev { transform:rotateY(18deg) translateX(14px); opacity:.35; }
+    .book-page-head { display:flex; justify-content:space-between; align-items:center; font-size:10.5px; font-weight:700; opacity:.65; padding-bottom:8px; margin-bottom:10px; border-bottom:1px dashed currentColor; }
+    .book-page-content { flex:1; overflow-y:auto; white-space:pre-wrap; line-height:1.82; font-size:14.5px; padding-right:4px; }
+    .book-page-foot { display:flex; justify-content:space-between; align-items:center; padding-top:10px; margin-top:8px; border-top:1px solid rgba(148,163,184,.28); font-size:11.5px; font-weight:700; }
+    .book-nav-row { display:flex; align-items:center; justify-content:space-between; width:100%; max-width:540px; margin-top:10px; gap:8px; }
+    .pdf-canvas-wrap { flex:1; overflow:auto; display:flex; align-items:center; justify-content:center; gap:0; width:100%; position:relative; }
+    .pdf-canvas-wrap canvas { max-width:100%; height:auto !important; border-radius:4px; box-shadow:0 4px 16px rgba(15,23,42,.16); display:block; }
+    .pdf-canvas-wrap.spread-mode { align-items:stretch; }
+    .pdf-canvas-wrap.spread-mode canvas { max-width:49.2%; object-fit:contain; border-radius:2px; }
+    .pdf-spine-crease { display:none; width:14px; flex-shrink:0; background:linear-gradient(90deg,rgba(15,23,42,.22),rgba(15,23,42,.04) 50%,rgba(15,23,42,.22)); }
+    .pdf-canvas-wrap.spread-mode .pdf-spine-crease { display:block; }
+    .pdf-iframe-book { width:100%; height:100%; min-height:70vh; border:none; border-radius:6px; background:#fff; }
+
+    /* Full-Screen PDF Book Mode */
+    .reader-modal.is-fullscreen { padding:0 !important; align-items:stretch !important; justify-content:stretch !important; background:#0B1120 !important; z-index:9999 !important; }
+    .reader-modal.is-fullscreen .reader-sheet { width:100vw !important; max-width:100vw !important; height:100dvh !important; max-height:100dvh !important; border-radius:0 !important; background:#0F172A !important; }
+    .reader-modal.is-fullscreen .reader-head { background:rgba(15,23,42,.96); color:#F8FAFC; border-bottom:1px solid rgba(148,163,184,.2); padding:8px 14px; }
+    .reader-modal.is-fullscreen #readerTitle { color:#F8FAFC !important; }
+    .reader-modal.is-fullscreen #readerMeta { color:#94A3B8 !important; }
+    .reader-modal.is-fullscreen .reader-mode-bar,
+    .reader-modal.is-fullscreen .paper-bar,
+    .reader-modal.is-fullscreen .reader-foot { display:none !important; }
+    .reader-modal.is-fullscreen .book-stage { padding:8px 10px 10px; background:radial-gradient(circle at center,#1E293B 0%,#0B1120 100%); }
+    .reader-modal.is-fullscreen .book-leaf { max-width:1180px; width:100%; height:100%; padding:10px 14px 8px 16px; box-shadow:0 20px 55px rgba(0,0,0,.55), 5px 0 0 #CBD5E1, 9px 0 0 #94A3B8; }
+    .reader-modal.is-fullscreen .book-nav-row { max-width:1180px; background:rgba(15,23,42,.88); border:1px solid rgba(148,163,184,.22); padding:7px 12px; border-radius:14px; color:#F8FAFC; }
+    .reader-modal.is-fullscreen #bookNavStatus { color:#F8FAFC !important; }
+    .fs-ctrl-bar { display:none; align-items:center; justify-content:space-between; gap:8px; padding:6px 14px; background:#1E293B; border-bottom:1px solid rgba(148,163,184,.2); color:#E2E8F0; font-size:11.5px; flex-wrap:wrap; }
+    .reader-modal.is-fullscreen .fs-ctrl-bar { display:flex; }
+    .fs-ctrl-group { display:flex; align-items:center; gap:6px; }
+    .fs-pill-btn { border:1px solid rgba(148,163,184,.35); background:rgba(255,255,255,.08); color:#F8FAFC; font-family:inherit; font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; text-decoration:none; }
+    .fs-pill-btn.active { background:#2563EB; border-color:#3B82F6; color:#fff; }
+    .book-tap-zone { position:absolute; top:42px; bottom:42px; width:14%; z-index:4; cursor:pointer; }
+    .book-tap-zone.left { left:0; }
+    .book-tap-zone.right { right:0; }
+    .book-slider { flex:1; max-width:260px; accent-color:#2563EB; cursor:pointer; }
+
+    /* ==================== v4.0 STUDENT PERSONAL VAULT & TEACHER SMART UPLOAD ==================== */
+    .vault-card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:10px; box-shadow:var(--shadow-card); }
+    .voice-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border-radius:12px; border:1.5px solid #DC2626; background:#FEF2F2; color:#B91C1C; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; width:100%; margin-bottom:10px; transition:all .18s; }
+    .voice-btn.recording { background:#DC2626; color:#fff; animation:pulseMic 1.2s infinite; }
+    @keyframes pulseMic { 0%,100% { box-shadow:0 0 0 0 rgba(220,38,38,.45); } 50% { box-shadow:0 0 0 10px rgba(220,38,38,0); } }
+    .thumb-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0 12px; }
+    .thumb-item { position:relative; border-radius:10px; overflow:hidden; border:1px solid var(--line); aspect-ratio:3/4; background:#F8FAFC; }
+    .thumb-item img { width:100%; height:100%; object-fit:cover; display:block; }
+    .thumb-del { position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%; border:none; background:rgba(15,23,42,.78); color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+    .t-log-item { padding:10px 12px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; background:#F8FAFC; font-size:12.5px; }
+  
+/* AA_REAL_BOOK_CSS_START */
+#aaBookOverlay {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 12000;
+  display: none; flex-direction: column; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #1E293B 0%, #0B0F19 100%);
+  color: #F8FAFC; font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+  user-select: none; -webkit-user-select: none;
+}
+#aaBookOverlay.open { display: flex; }
+#aaBookOverlay.paper-white .ab-stage { background: radial-gradient(circle at 50% 35%, #263142 0%, #0F172A 100%); }
+#aaBookOverlay.paper-sepia .ab-stage { background: radial-gradient(circle at 50% 35%, #3B3026 0%, #1C1611 100%); }
+#aaBookOverlay.paper-night .ab-stage { background: #05080F; }
+#aaBookOverlay.paper-sepia .ab-sheet-img,
+#aaBookOverlay.paper-sepia .ab-flip-host canvas { filter: sepia(0.28) brightness(0.97) contrast(0.98); }
+#aaBookOverlay.paper-night .ab-sheet-img,
+#aaBookOverlay.paper-night .ab-flip-host canvas { filter: invert(0.91) hue-rotate(180deg) contrast(0.94); }
+
+/* Auto-hiding Floating HUD */
+.ab-hud-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 12020;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, rgba(11,15,25,.92) 0%, rgba(11,15,25,.55) 75%, transparent 100%);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: transform .25s ease, opacity .25s ease;
+}
+.ab-hud-bot {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 12020;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 14px 14px;
+  background: linear-gradient(0deg, rgba(11,15,25,.94) 0%, rgba(11,15,25,.6) 75%, transparent 100%);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: transform .25s ease, opacity .25s ease;
+}
+#aaBookOverlay.hud-hidden .ab-hud-top { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+#aaBookOverlay.hud-hidden .ab-hud-bot { transform: translateY(110%); opacity: 0; pointer-events: none; }
+
+.ab-title-wrap { min-width: 0; flex: 1; }
+.ab-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #F8FAFC; }
+.ab-sub { font-size: 11px; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-btn {
+  border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.1);
+  color: #F8FAFC; font-family: inherit; font-size: 12px; font-weight: 700;
+  padding: 6px 11px; border-radius: 10px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  text-decoration: none; white-space: nowrap; transition: background .15s;
+}
+.ab-btn:active { transform: scale(.96); }
+.ab-btn.active { background: #2563EB; border-color: #3B82F6; color: #fff; }
+.ab-btn.danger { background: rgba(220,38,38,.85); border-color: rgba(248,113,113,.6); }
+.ab-mode-grp { display: flex; gap: 4px; background: rgba(15,23,42,.75); padding: 3px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); }
+.ab-mode-grp .ab-btn { border: none; background: transparent; padding: 5px 9px; font-size: 11.5px; border-radius: 9px; }
+.ab-mode-grp .ab-btn.active { background: #2563EB; color: #fff; }
+
+.ab-bot-pill {
+  width: 100%; max-width: 780px; display: flex; align-items: center; gap: 10px;
+  background: rgba(15,23,42,.85); border: 1px solid rgba(255,255,255,.16);
+  border-radius: 14px; padding: 7px 12px;
+}
+.ab-slider { flex: 1; accent-color: #3B82F6; cursor: pointer; height: 22px; }
+.ab-page-lbl { font-size: 12px; font-weight: 700; color: #F8FAFC; min-width: 68px; text-align: center; white-space: nowrap; }
+.ab-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); cursor: pointer; padding: 0; }
+.ab-dot.active { border-color: #38BDF8; transform: scale(1.16); box-shadow: 0 0 0 2px rgba(56,189,248,.35); }
+
+/* Stage */
+.ab-stage {
+  position: relative; flex: 1; width: 100vw; height: 100dvh; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Mode 1: StPageFlip Real Corner-Curl Flipbook */
+.ab-flip-wrap {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  padding: 58px 14px 72px; box-sizing: border-box;
+}
+.ab-flip-host {
+  position: relative; margin: auto; display: flex; align-items: center; justify-content: center;
+}
+.ab-flip-host .stf__wrapper { margin: auto; }
+.ab-flip-host .stf__item { background: #FFFDF7; box-shadow: inset 0 0 18px rgba(0,0,0,.05); }
+
+/* Mode 2: Horizontal Book Snap Swipe (Kindle/Apple Books style) */
+.ab-swipe-wrap {
+  width: 100%; height: 100%; display: none;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  align-items: center;
+}
+.ab-swipe-wrap.active { display: flex; }
+.ab-swipe-page {
+  flex: 0 0 100vw; width: 100vw; height: 100dvh;
+  scroll-snap-align: center; scroll-snap-stop: always;
+  display: flex; align-items: center; justify-content: center;
+  padding: 56px 12px 72px; box-sizing: border-box; overflow: auto;
+}
+.ab-sheet-img {
+  max-height: 100%; max-width: 100%; width: auto; height: auto;
+  border-radius: 6px; background: #FFFDF7;
+  box-shadow: 0 16px 46px rgba(0,0,0,.55);
+  transition: width .2s ease, max-width .2s ease;
+}
+
+/* Mode 3: Continuous Vertical Book Scroll */
+.ab-scroll-wrap {
+  width: 100%; height: 100%; display: none;
+  overflow-y: auto; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding: 62px 12px 86px; box-sizing: border-box;
+  flex-direction: column; align-items: center; gap: 16px;
+}
+.ab-scroll-wrap.active { display: flex; }
+.ab-scroll-page-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  max-width: 100%;
+}
+.ab-scroll-page-card .ab-sheet-img {
+  width: min(94vw, 820px); max-height: none; height: auto;
+}
+.ab-scroll-num { font-size: 11px; color: #94A3B8; font-weight: 600; }
+
+/* Drive Preview Fallback */
+.ab-iframe-wrap { width: 100%; height: 100%; display: none; padding-top: 52px; box-sizing: border-box; }
+.ab-iframe-wrap.active { display: block; }
+.ab-iframe-wrap iframe { width: 100%; height: 100%; border: none; background: #fff; }
+
+/* Loading Overlay */
+.ab-loader {
+  position: fixed; inset: 0; z-index: 12015; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(11,15,25,.88); backdrop-filter: blur(8px);
+}
+.ab-loader.show { display: flex; }
+.ab-spinner {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 3.5px solid rgba(255,255,255,.18); border-top-color: #38BDF8;
+  animation: abSpin .75s linear infinite;
+}
+@keyframes abSpin { to { transform: rotate(360deg); } }
+/* AA_REAL_BOOK_CSS_END */
+  
+/* AA_UI_2026_POLISH_START */
+:root {
+  --bg: #F1F5FB;
+  --surface: rgba(255, 255, 255, 0.96);
+  --surface-soft: #F7FAFF;
+  --ink: #0B1220;
+  --ink-2: #243047;
+  --muted: #5B6B82;
+  --line: rgba(15, 23, 42, 0.08);
+  --brand: #172554;
+  --brand-2: #2563EB;
+  --brand-3: #4F46E5;
+  --brand-soft: #EEF4FF;
+  --accent: #0D9488;
+  --gold: #D97706;
+  --gold-bright: #FBBF24;
+  --radius-xl: 26px;
+  --radius-lg: 20px;
+  --radius-md: 15px;
+  --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-elev: 0 16px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(37, 99, 235, 0.08);
+  --shadow-glow: 0 8px 24px rgba(37, 99, 235, 0.28);
+}
+
+/* Desktop/Tablet ambient studio backdrop so the app floats like a flagship device */
+html {
+  background: radial-gradient(circle at 18% 12%, #1E293B 0%, #0F172A 46%, #090D16 100%);
+  min-height: 100%;
+}
+body {
+  background:
+    radial-gradient(circle at 85% 0%, rgba(37, 99, 235, 0.09) 0%, transparent 42%),
+    radial-gradient(circle at 0% 24%, rgba(13, 148, 136, 0.07) 0%, transparent 38%),
+    var(--bg);
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.35);
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+@media (max-width: 540px) {
+  html { background: var(--bg); }
+  body { box-shadow: none; }
+}
+
+/* Liquid Glass Topbar */
+.topbar {
+  background: linear-gradient(135deg, rgba(11, 18, 32, 0.92), rgba(23, 37, 84, 0.90));
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 26px rgba(11, 18, 32, 0.22);
+  padding: calc(11px + env(safe-area-inset-top)) 16px 11px;
+}
+.topbar-seal {
+  width: 40px; height: 40px;
+  border: 2px solid rgba(251, 191, 36, 0.85);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18), 0 4px 12px rgba(0, 0, 0, 0.32);
+}
+.topbar-title { font-size: 16.5px; letter-spacing: -0.015em; }
+.topbar-sub { color: #CBD5E1; font-size: 11px; }
+.live-pill {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(13, 148, 136, 0.18));
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #A7F3D0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Aurora Hero Card */
+.hero-card {
+  position: relative; overflow: hidden;
+  border-radius: 26px !important;
+  background:
+    radial-gradient(circle at 92% 14%, rgba(251, 191, 36, 0.26) 0%, transparent 40%),
+    radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+    linear-gradient(140deg, #0B1220 0%, #172554 52%, #1D4ED8 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 20px 42px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+.hero-seal {
+  border: 2.5px solid rgba(251, 191, 36, 0.85) !important;
+  box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.14), 0 10px 24px rgba(0, 0, 0, 0.36) !important;
+}
+.hero-h1 {
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+.hero-chip {
+  background: rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  font-weight: 600 !important;
+}
+
+/* Bento Cards & Spatial Depth */
+.card, .progress-card, .notice-banner, .vault-card, .drill-bar, .portal-card, .link-item {
+  background: var(--surface) !important;
+  border: 1px solid rgba(15, 23, 42, 0.065) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.notice-banner {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 65%) !important;
+  border: 1px solid rgba(217, 119, 6, 0.22) !important;
+}
+.notice-banner-icon {
+  background: linear-gradient(135deg, #F59E0B, #D97706) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 14px rgba(217, 119, 6, 0.26);
+}
+
+/* Quick Bento Action Tiles */
+.quick-tile {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.065) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-card) !important;
+  position: relative; overflow: hidden;
+}
+.quick-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-elev) !important; }
+.quick-icon {
+  border-radius: 14px !important;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+}
+
+/* Bento Mini Stats */
+.stat-mini {
+  background: linear-gradient(180deg, #F8FAFF 0%, #EFF4FF 100%) !important;
+  border: 1px solid rgba(37, 99, 235, 0.12) !important;
+  border-radius: 16px !important;
+}
+.stat-mini-val {
+  color: var(--brand) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+}
+
+/* Subject Cards with Vivid Progress Bars */
+.subj-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBFDFF 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--shadow-card) !important;
+  padding: 15px !important;
+  transition: transform 0.22s var(--spring), box-shadow 0.22s ease, border-color 0.2s ease !important;
+}
+.subj-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(37, 99, 235, 0.25) !important;
+  box-shadow: var(--shadow-elev) !important;
+}
+.subj-squircle {
+  border-radius: 15px !important;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.subj-count-pill {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  color: #334155 !important;
+  font-weight: 700 !important;
+}
+.subj-bar-track {
+  height: 7px !important;
+  background: #E5EDF8 !important;
+  border-radius: 999px !important;
+  overflow: hidden;
+}
+.subj-bar-fill {
+  border-radius: 999px !important;
+  position: relative;
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.22);
+}
+
+/* Note Cards & Badges */
+.note-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FCFDFE 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.075) !important;
+  border-radius: 22px !important;
+  padding: 16px !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: transform 0.2s var(--spring), box-shadow 0.2s ease;
+}
+.note-card:hover { box-shadow: var(--shadow-elev) !important; }
+.note-title { color: #0B1220 !important; font-weight: 700 !important; line-height: 1.42 !important; }
+.note-summary { color: #475569 !important; line-height: 1.58 !important; }
+.badge {
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+.b-blue { background: #EFF6FF !important; color: #1D4ED8 !important; border-color: rgba(37, 99, 235, 0.2) !important; }
+.b-amber { background: #FFFBEB !important; color: #B45309 !important; border-color: rgba(217, 119, 6, 0.24) !important; }
+.b-green { background: #ECFDF5 !important; color: #047857 !important; border-color: rgba(5, 150, 105, 0.22) !important; }
+.b-teal { background: #F0FDFA !important; color: #0F766E !important; border-color: rgba(13, 148, 136, 0.22) !important; }
+
+/* Official Book Cards */
+.book-card {
+  border-radius: 22px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: var(--shadow-card) !important;
+  overflow: hidden;
+}
+.book-spine {
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.22) inset;
+}
+.book-btn {
+  background: linear-gradient(135deg, #0F172A, #1E3A8A) !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+}
+
+/* Segmented Control, Pills & Search Input */
+.seg-control {
+  background: rgba(226, 232, 240, 0.72) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 16px !important;
+  padding: 4px !important;
+}
+.seg-btn {
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  min-height: 38px;
+}
+.seg-btn.active {
+  background: #FFFFFF !important;
+  color: #0B1220 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.09) !important;
+}
+.class-pill, .f-chip {
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  background: #FFFFFF !important;
+  min-height: 36px;
+}
+.class-pill.active, .f-chip.active {
+  background: linear-gradient(135deg, #1E3A8A, #2563EB) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: var(--shadow-glow) !important;
+}
+.search-box input {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.09) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  min-height: 46px;
+}
+.search-box input:focus {
+  border-color: #2563EB !important;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14) !important;
+}
+
+/* Primary & Secondary Buttons (44px+ Thumb Targets) */
+.btn-primary {
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 62%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 14px !important;
+  min-height: 42px;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 18px rgba(30, 58, 138, 0.24) !important;
+}
+.btn-primary:active { transform: scale(0.96); }
+.btn-outline {
+  background: #F8FAFF !important;
+  border: 1.5px solid rgba(37, 99, 235, 0.22) !important;
+  color: #1E3A8A !important;
+  border-radius: 14px !important;
+  min-height: 42px;
+  font-weight: 700 !important;
+}
+.btn-sq {
+  border-radius: 13px !important;
+  min-width: 42px; min-height: 42px;
+  border: 1.5px solid rgba(15, 23, 42, 0.09) !important;
+}
+.btn-sq.done { background: #ECFDF5 !important; border-color: #10B981 !important; color: #059669 !important; }
+.btn-sq.star { background: #FFFBEB !important; border-color: #F59E0B !important; color: #D97706 !important; }
+
+/* Floating Pill Glass Bottom Dock */
+.bottom-nav {
+  bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+  width: min(calc(100% - 20px), 492px) !important;
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  padding: 6px 8px !important;
+}
+.nav-btn.active .nav-pill {
+  background: linear-gradient(135deg, #1E3A8A, #2563EB) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.34) !important;
+}
+.nav-btn.active { color: #1E3A8A !important; font-weight: 800 !important; }
+
+/* Toast Pill Polish */
+.toast {
+  background: rgba(11, 18, 32, 0.94) !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28) !important;
+  border-radius: 999px !important;
+}
+
+/* Smooth Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+/* AA_UI_2026_POLISH_END */
+  
+/* AA_BOOK_IN_HAND_CSS_START */
+/* Warm physical reading-desk surface behind the open book */
+#aaBookOverlay.paper-white .ab-stage {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(251, 191, 36, 0.08) 0%, transparent 55%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 10px),
+    radial-gradient(circle at 50% 50%, #2B241E 0%, #151210 100%) !important;
+}
+#aaBookOverlay.paper-sepia .ab-stage {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(245, 158, 11, 0.12) 0%, transparent 58%),
+    radial-gradient(circle at 50% 50%, #3A2C20 0%, #1A130D 100%) !important;
+}
+#aaBookOverlay.paper-night .ab-stage {
+  background: radial-gradient(circle at 50% 45%, #111827 0%, #03050A 100%) !important;
+}
+
+/* Full-screen physical hardcover binding frame around the StPageFlip book */
+.ab-flip-wrap {
+  padding: 50px 10px 66px !important;
+}
+.ab-flip-host {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1E293B 0%, #0F172A 50%, #1E293B 100%);
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.68),
+    0 6px 18px rgba(0, 0, 0, 0.45),
+    /* Stacked paper edge thickness left & right */
+    -5px 0 0 -1px #E7E0D2,
+    -9px 0 0 -2px #D4CAB8,
+    5px 0 0 -1px #E7E0D2,
+    9px 0 0 -2px #D4CAB8,
+    inset 0 0 0 1px rgba(251, 191, 36, 0.25);
+}
+#aaBookOverlay.paper-night .ab-flip-host {
+  background: #090D16;
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.85),
+    -4px 0 0 -1px #1F2937,
+    4px 0 0 -1px #1F2937,
+    inset 0 0 0 1px rgba(56, 189, 248, 0.2);
+}
+
+/* Deep center spine gutter crease (landscape open book illusion) */
+.ab-flip-host::after {
+  content: '';
+  position: absolute;
+  top: 8px; bottom: 8px; left: 50%;
+  width: 28px; transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.22) 48%, rgba(0,0,0,0.30) 50%, rgba(15,23,42,0.20) 52%, rgba(15,23,42,0) 100%);
+  pointer-events: none; z-index: 6;
+}
+@media (max-width: 719px) {
+  /* Portrait phone: left-edge bound spine shadow instead of center crease */
+  .ab-flip-host::after {
+    left: 10px; width: 22px; transform: none;
+    background: linear-gradient(90deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.08) 55%, rgba(0,0,0,0) 100%);
+  }
+}
+
+/* Realistic Swipe & Scroll Book Sheet styling */
+.ab-swipe-page .ab-sheet-img {
+  border-radius: 3px 10px 10px 3px !important;
+  box-shadow:
+    -10px 0 22px rgba(0,0,0,0.38) inset,
+    0 22px 54px rgba(0,0,0,0.62),
+    4px 0 0 #E5DDD0,
+    8px 0 0 #CEC4B2 !important;
+}
+.ab-scroll-page-card .ab-sheet-img {
+  border-radius: 3px 10px 10px 3px !important;
+  box-shadow:
+    -8px 0 18px rgba(0,0,0,0.22) inset,
+    0 18px 42px rgba(0,0,0,0.52),
+    4px 0 0 #E5DDD0 !important;
+}
+
+/* Corner peel hint pulse on open */
+.ab-corner-hint {
+  position: fixed; right: 18px; bottom: 86px; z-index: 12025;
+  padding: 7px 13px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #FDE68A; font-size: 11.5px; font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.42);
+  pointer-events: none; opacity: 0; transform: translateY(8px);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.ab-corner-hint.show { opacity: 1; transform: translateY(0); }
+
+/* Extra crisp HUD pill when book is in hand */
+#aaBookOverlay.hud-hidden .ab-flip-wrap {
+  padding: 12px 6px 14px !important;
+}
+/* AA_BOOK_IN_HAND_CSS_END */
+  
+/* AA_V43_FLASHCARD_CSS_START */
+.aa-exam-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; margin: 12px 0;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 100%);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+.aa-exam-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.aa-exam-ico {
+  width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1E3A8A, #2563EB); color: #fff;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+}
+.aa-exam-title { font-size: 13.5px; font-weight: 700; color: #0B1220; line-height: 1.25; }
+.aa-exam-sub { font-size: 11.5px; color: #475569; margin-top: 2px; }
+.aa-exam-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.aa-days-badge {
+  text-align: center; padding: 6px 11px; border-radius: 13px;
+  background: #0F172A; color: #F8FAFC; min-width: 58px;
+}
+.aa-days-num { font-size: 17px; font-weight: 800; line-height: 1.05; color: #FBBF24; }
+.aa-days-lbl { font-size: 10px; font-weight: 600; color: #CBD5E1; }
+
+.aa-fc-trigger-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px; margin-bottom: 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0F172A, #1E3A8A);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+}
+.aa-fc-trigger-btn {
+  border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14);
+  color: #fff; font-family: inherit; font-size: 12px; font-weight: 700;
+  padding: 7px 12px; border-radius: 11px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+
+/* 3D Flashcard Modal */
+#aaFlashcardModal {
+  position: fixed; inset: 0; z-index: 11500; display: none;
+  align-items: center; justify-content: center; padding: 16px;
+  background: rgba(11, 18, 32, 0.78); backdrop-filter: blur(12px);
+}
+#aaFlashcardModal.open { display: flex; }
+.aa-fc-shell {
+  width: 100%; max-width: 460px; border-radius: 26px;
+  background: #F8FAFC; color: #0B1220; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  display: flex; flex-direction: column;
+}
+.aa-fc-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 16px; background: #0F172A; color: #fff;
+}
+.aa-fc-prog-track { height: 4px; background: #E2E8F0; width: 100%; }
+.aa-fc-prog-fill { height: 100%; background: linear-gradient(90deg, #2563EB, #10B981); width: 0%; transition: width .25s ease; }
+.aa-fc-stage { padding: 18px 16px 14px; perspective: 1200px; }
+.aa-fc-card {
+  position: relative; width: 100%; min-height: 270px;
+  transform-style: preserve-3d; transition: transform .52s cubic-bezier(.22,.61,.36,1);
+  cursor: pointer;
+}
+.aa-fc-card.flipped { transform: rotateY(180deg); }
+.aa-fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 22px; padding: 20px 18px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: #FFFFFF; border: 1.5px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+}
+.aa-fc-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, #F8FAFF 0%, #FFFFFF 100%);
+  border-color: rgba(37, 99, 235, 0.22);
+}
+.aa-fc-q { font-size: 17px; font-weight: 700; color: #0B1220; line-height: 1.48; margin: auto 0; text-align: center; }
+.aa-fc-a { font-size: 13.8px; color: #1E293B; line-height: 1.65; overflow-y: auto; max-height: 165px; }
+.aa-fc-hint { font-size: 11px; font-weight: 600; color: #64748B; text-align: center; }
+.aa-fc-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  padding: 0 16px 16px;
+}
+.aa-fc-btn {
+  border: none; border-radius: 14px; padding: 11px 12px; font-family: inherit;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.aa-fc-btn.review { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+.aa-fc-btn.known { background: linear-gradient(135deg, #059669, #0D9488); color: #fff; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25); }
+.aa-fc-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px 14px; border-top: 1px solid #E2E8F0; background: #fff;
+  font-size: 12px; color: #475569;
+}
+/* AA_V43_FLASHCARD_CSS_END */
+  
+/* AA_SMART_AI_CSS_START */
+.ai-note-chip-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ai-note-card {
+  background: #FFFFFF; border: 1px solid rgba(37,99,235,0.22); border-radius: 12px;
+  padding: 9px 11px; color: #0B1220; box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+}
+.ai-note-card-title { font-size: 12.5px; font-weight: 700; color: #1E3A8A; line-height: 1.35; }
+.ai-note-card-sum { font-size: 11.5px; color: #475569; margin-top: 3px; line-height: 1.45; }
+.ai-note-card-acts { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+.ai-mini-act {
+  border: none; border-radius: 8px; padding: 5px 9px; font-family: inherit;
+  font-size: 11px; font-weight: 700; cursor: pointer;
+  background: #1E3A8A; color: #fff;
+}
+.ai-mini-act.alt { background: #EFF6FF; color: #1E3A8A; border: 1px solid rgba(37,99,235,0.25); }
+.ai-quick-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.ai-q-chip {
+  border: 1px solid rgba(37,99,235,0.24); background: #F8FAFF; color: #1E3A8A;
+  font-family: inherit; font-size: 11.5px; font-weight: 600;
+  padding: 5px 10px; border-radius: 999px; cursor: pointer;
+}
+/* AA_SMART_AI_CSS_END */
+  
+/* AA_V50_PILLARS_CSS_START */
+.seg-control { display: grid !important; grid-template-columns: repeat(5, 1fr) !important; gap: 3px !important; padding: 4px !important; }
+.seg-btn { font-size: 11px !important; padding: 7px 3px !important; gap: 3px !important; flex-direction: column !important; line-height: 1.2 !important; }
+.syl-card, .sug-card {
+  background: #FFFFFF; border: 1px solid rgba(15,23,42,0.08); border-radius: 20px;
+  padding: 15px; margin-bottom: 11px; box-shadow: var(--shadow-card);
+}
+.syl-head, .sug-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.syl-title, .sug-title { font-size: 14.5px; font-weight: 700; color: #0B1220; line-height: 1.38; margin-bottom: 5px; }
+.syl-brief, .sug-sum { font-size: 12.8px; color: #475569; line-height: 1.58; margin-bottom: 9px; }
+.syl-topics { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.syl-chip { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EFF6FF; color: #1D4ED8; border: 1px solid rgba(37,99,235,0.18); }
+.syl-check-btn { border: 1.5px solid #CBD5E1; background: #F8FAFC; color: #334155; font-family: inherit; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 11px; cursor: pointer; }
+.syl-check-btn.done { background: #ECFDF5; border-color: #10B981; color: #047857; }
+/* AA_V50_PILLARS_CSS_END */
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js" defer></script>
 </head>
 <body>
 
@@ -669,9 +1426,12 @@
           </div>
         </div>
 
-        <div class="seg-control">
+        <div class="seg-control" style="grid-template-columns:repeat(3,1fr);">
           <button class="seg-btn active tap" id="segNotesBtn" onclick="setStudySegment('notes')"></button>
+          <button class="seg-btn tap" id="segSyllabusBtn" onclick="setStudySegment('syllabus')">সিলেবাস</button>
           <button class="seg-btn tap" id="segBooksBtn" onclick="setStudySegment('books')"></button>
+          <button class="seg-btn tap" id="segSuggestBtn" onclick="setStudySegment('suggestions')">সাজেশন</button>
+          <button class="seg-btn tap" id="segVaultBtn" onclick="setStudySegment('vault')"></button>
         </div>
 
         <!-- Notes Panel -->
@@ -684,9 +1444,40 @@
           <div id="subjectNotesList"></div>
         </div>
 
+        <!-- Syllabus & Unit Briefing Panel -->
+        <div id="panel-syllabus" style="display:none;">
+          <div id="subjectSyllabusList"></div>
+        </div>
+
+        <!-- Exam Suggestions & Question Bank Panel -->
+        <div id="panel-suggestions" style="display:none;">
+          <div id="subjectSuggestionsList"></div>
+        </div>
+
         <!-- Textbooks Panel -->
         <div id="panel-books" style="display:none;">
           <div id="subjectBooksList"></div>
+        </div>
+
+        <!-- Student Personal Notebook (My Vault) Panel -->
+        <div id="panel-vault" style="display:none;">
+          <div class="card">
+            <div class="card-head" style="margin-bottom:8px;">
+              <div>
+                <div class="card-title">আমার নিজস্ব নোটবুক (My Vault)</div>
+                <div class="card-meta">নিজের নোটস লিখুন ও গুগল ড্রাইভে ব্যাকআপ রাখুন</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+              <button class="btn-primary tap" style="font-size:12px;padding:9px 8px;" onclick="backupStudentVault()">ড্রাইভে ব্যাকআপ</button>
+              <button class="btn-outline tap" style="font-size:12px;padding:9px 8px;" onclick="document.getElementById('vaultImportFile').click()">ব্যাকআপ রিস্টোর</button>
+              <input type="file" id="vaultImportFile" accept=".json,application/json" style="display:none;" onchange="restoreStudentVault(event)" />
+            </div>
+            <div class="field"><label>নোটের শিরোনাম</label><input id="vaultTitleIn" placeholder="যেমন: ভূগোল গুরুত্বপূর্ণ শর্ট নোট" /></div>
+            <div class="field"><label>নিজের নোটস লিখুন</label><textarea id="vaultBodyIn" rows="3" placeholder="এখানে নিজের মতো করে নোটস লিখে সেভ করে রাখুন..."></textarea></div>
+            <button class="btn-primary tap" style="width:100%;" onclick="savePersonalNote()">আমার নোটবুকে সেভ করুন</button>
+          </div>
+          <div id="studentVaultList"></div>
         </div>
       </div>
     </section>
@@ -778,6 +1569,13 @@
             <input id="aiQueryInput" style="flex:1;padding:10px 13px;border-radius:12px;border:1px solid #CBD5E1;font-family:inherit;font-size:13.5px;" placeholder="তোমার প্রশ্ন লেখো..." />
             <button class="btn-primary tap" style="flex:none;padding:0 16px;" onclick="askStudentAI()" id="btnAskAi"></button>
           </div>
+          <div class="ai-quick-chips" id="aiQuickChips">
+            <button class="ai-q-chip tap" onclick="quickAskAI('বাংলার প্রথম ইউনিট')">বাংলার প্রথম ইউনিট</button>
+            <button class="ai-q-chip tap" onclick="quickAskAI('ভূগোল সমস্থিতি')">ভূগোল সমস্থিতি</button>
+            <button class="ai-q-chip tap" onclick="quickAskAI('ইংরেজি সেমিস্টার ২')">ইংরেজি সেমিস্টার ২</button>
+            <button class="ai-q-chip tap" onclick="quickAskAI('পুষ্টিবিজ্ঞান ইউনিট ১')">পুষ্টিবিজ্ঞান ইউনিট ১</button>
+            <button class="ai-q-chip tap" onclick="quickAskAI('কী কী নোট আছে')">সব বিষয়ের তালিকা</button>
+          </div>
         </div>
       </div>
 
@@ -823,16 +1621,94 @@
           <button class="btn-primary tap" style="width:100%;" onclick="loginTeacher()" id="btnLoginTch"></button>
         </div>
         <div id="teacherDashBox" style="display:none;">
-          <div class="card">
-            <div class="card-head">
+          <div class="card" style="padding-bottom:10px;">
+            <div class="card-head" style="margin-bottom:8px;">
               <div><div class="card-title" id="tchDashName"></div><div class="card-meta" id="tchDashMeta"></div></div>
               <button class="mini-btn tap" onclick="logoutTeacher()">Logout</button>
             </div>
-            <div class="field"><label>ক্লাস হাজিরা ও আজকের টপিক</label><input id="tchTopicIn" placeholder="যেমন: Class 11 Geography - Unit 5" /></div>
-            <button class="btn-primary tap" style="width:100%;margin-bottom:12px;" onclick="submitTeacherAtt()">নিজের ক্লাস হাজিরা জমা দিন</button>
-            <div class="field"><label>নতুন হোমওয়ার্ক শিরোনাম</label><input id="tchHwTitle" placeholder="হোমওয়ার্কের বিষয়" /></div>
-            <div class="field"><label>বিবরণ</label><textarea id="tchHwDet" rows="2" placeholder="বিস্তারিত নির্দেশ..."></textarea></div>
-            <button class="btn-outline tap" style="width:100%;" onclick="submitTeacherHw()">হোমওয়ার্ক পোস্ট করুন</button>
+            <div class="seg-control" style="grid-template-columns:repeat(3,1fr);margin-bottom:0;">
+              <button class="seg-btn active tap" id="tTabMain" onclick="setTeacherTab('main')">হাজিরা ও HW</button>
+              <button class="seg-btn tap" id="tTabUpload" onclick="setTeacherTab('upload')">ছবি ও ভয়েস নোট</button>
+              <button class="seg-btn tap" id="tTabLog" onclick="setTeacherTab('log')">আমার লগ</button>
+            </div>
+          </div>
+
+          <!-- Teacher Tab 1: Attendance & Homework -->
+          <div id="teacher-panel-main">
+            <div class="card">
+              <div class="field"><label>ক্লাস হাজিরা ও আজকের টপিক</label><input id="tchTopicIn" placeholder="যেমন: Class 11 Geography - Unit 5" /></div>
+              <button class="btn-primary tap" style="width:100%;margin-bottom:12px;" onclick="submitTeacherAtt()">নিজের ক্লাস হাজিরা জমা দিন</button>
+              <div class="field"><label>নতুন হোমওয়ার্ক শিরোনাম</label><input id="tchHwTitle" placeholder="হোমওয়ার্কের বিষয়" /></div>
+              <div class="field"><label>বিবরণ</label><textarea id="tchHwDet" rows="2" placeholder="বিস্তারিত নির্দেশ..."></textarea></div>
+              <button class="btn-outline tap" style="width:100%;" onclick="submitTeacherHw()">হোমওয়ার্ক পোস্ট করুন</button>
+            </div>
+          </div>
+
+          <!-- Teacher Tab 2: Photo + Bengali Voice Smart Note Upload -->
+          <div id="teacher-panel-upload" style="display:none;">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:4px;">স্মার্ট নোটস আপলোড স্টুডিও</div>
+              <div class="card-meta" style="margin-bottom:12px;">খাতার ছবি তুলুন বা মুখে বলুন, অটোমেটিক আজহার একাডেমি ড্রাইভে (নাম গোপন রেখে) লাইভ হবে।</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="field"><label>শ্রেণি</label>
+                  <select id="tUpCls">
+                    <option value="Class 11">Class 11</option>
+                    <option value="Class 12">Class 12</option>
+                    <option value="Class 10">Class 10</option>
+                    <option value="Class 9">Class 9</option>
+                    <option value="Class 5-8">Class 5-8</option>
+                  </select>
+                </div>
+                <div class="field"><label>বিষয়</label>
+                  <select id="tUpSubj">
+                    <option value="Geography">Geography (ভূগোল)</option>
+                    <option value="Bengali">Bengali (বাংলা)</option>
+                    <option value="English">English (ইংরেজি)</option>
+                    <option value="History">History (ইতিহাস)</option>
+                    <option value="Political Science">Political Science (রাষ্ট্রবিজ্ঞান)</option>
+                    <option value="Philosophy">Philosophy (দর্শন)</option>
+                    <option value="Nutrition">Nutrition (নিউট্রিশন)</option>
+                    <option value="Mathematics">Mathematics (গণিত)</option>
+                    <option value="Science">Science (বিজ্ঞান)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>অধ্যায় বা ইউনিটের নাম</label><input id="tUpChapter" placeholder="যেমন: Unit 3: বায়ুমণ্ডল (২ নম্বরের ১-৫ প্রশ্ন)" /></div>
+
+              <button type="button" class="voice-btn tap" id="btnVoiceNote" onclick="toggleBengaliVoice()">বাংলা ভয়েস টাইপিং চালু করুন (মুখে বলুন)</button>
+              <div class="field"><label>ভয়েস নির্দেশ বা নোটের বিবরণ</label><textarea id="tUpVoiceText" rows="3" placeholder="যেমন: এই পাতাটা ক্লাস ১১ ভূগোল ইউনিট ৩, ২ নম্বরের ১ থেকে ৫ নম্বর প্রশ্ন..."></textarea></div>
+
+              <div class="field">
+                <label>খাতা বা বইয়ের পাতার ছবি তুলুন (একাধিক পাতা নেওয়া যাবে)</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button type="button" class="btn-outline tap" style="font-size:12px;" onclick="document.getElementById('tUpCamIn').click()">ক্যামেরায় ছবি তুলুন</button>
+                  <button type="button" class="btn-outline tap" style="font-size:12px;" onclick="document.getElementById('tUpGalIn').click()">গ্যালারি থেকে বাছুন</button>
+                </div>
+                <input type="file" id="tUpCamIn" accept="image/*" capture="environment" style="display:none;" onchange="handleTeacherPhotos(event)" />
+                <input type="file" id="tUpGalIn" accept="image/*" multiple style="display:none;" onchange="handleTeacherPhotos(event)" />
+              </div>
+              <div class="thumb-grid" id="tUpThumbGrid"></div>
+
+              <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:8px;cursor:pointer;">
+                <input type="checkbox" id="tUpScanBoost" checked /> ডকুমেন্ট স্ক্যানার লুক (লেখা স্পষ্ট করবে)
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:8px;cursor:pointer;">
+                <input type="checkbox" id="tUpUseAI" checked /> AI দিয়ে বাংলা টেক্সট সাজান (লিমিট থাকলে অটো-PDF বাইপাস)
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:12px;cursor:pointer;">
+                <input type="checkbox" id="tUpSaveLocal" /> নিজের ফোনেও একটি PDF কপি সেভ করুন
+              </label>
+
+              <button type="button" class="btn-primary tap" id="btnTeacherUploadGo" style="width:100%;" onclick="submitTeacherSmartUpload()">একাডেমি ড্রাইভে আপলোড ও লাইভ করুন</button>
+            </div>
+          </div>
+
+          <!-- Teacher Tab 3: My Attendance History -->
+          <div id="teacher-panel-log" style="display:none;">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">আমার সাম্প্রতিক ক্লাস হাজিরা</div>
+              <div id="tchMyAttList"><div style="font-size:12.5px;color:var(--muted);">কোনো হাজিরা পাওয়া যায়নি।</div></div>
+            </div>
           </div>
         </div>
       </div>
@@ -934,12 +1810,79 @@
         <div class="reader-tools">
           <button class="mini-btn tap" onclick="adjustReaderFont(-1)">A-</button>
           <button class="mini-btn tap" onclick="adjustReaderFont(1)">A+</button>
+          <button class="mini-btn dark tap" id="btnReaderFs" onclick="toggleReaderFullscreen()" title="Full Screen Book">⛶ ফুল স্ক্রিন</button>
           <button class="btn-sq tap" style="width:34px;height:34px;" onclick="closeReader()" id="btnCloseReader"></button>
         </div>
       </div>
-      <div class="reader-body" id="readerBody" onscroll="updateReaderScroll()"></div>
+      <div class="reader-mode-bar">
+        <button class="rm-btn active tap" id="rmBookBtn" onclick="setReaderMode('book')">বই মোড (Flip)</button>
+        <button class="rm-btn tap" id="rmScrollBtn" onclick="setReaderMode('scroll')">সাধারণ পড়ুন</button>
+        <button class="rm-btn tap" id="rmPdfBtn" onclick="setReaderMode('pdf')">আসল PDF বই</button>
+      </div>
+      <div class="paper-bar" id="paperThemeBar">
+        <div class="paper-dots">
+          <span style="font-weight:700;color:var(--muted);">কাগজ:</span>
+          <button class="p-dot active" id="ptWhite" style="background:#FFFDF7;" onclick="setPaperTheme('white')" title="সাদা"></button>
+          <button class="p-dot" id="ptSepia" style="background:#F8F1E3;" onclick="setPaperTheme('sepia')" title="সেপিয়া"></button>
+          <button class="p-dot" id="ptNight" style="background:#111827;" onclick="setPaperTheme('night')" title="নাইট"></button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="mini-btn dark tap" id="btnOpenFsPdfQuick" onclick="openCurrentPdfFullScreen()" style="display:none;">⛶ ফুল-স্ক্রিন PDF বই</button>
+          <button class="mini-btn tap" onclick="saveCurrentNoteToVault()">নোটবুকে সেভ</button>
+        </div>
+      </div>
+
+      <!-- Full-Screen Book Controls Bar (Visible in Full-Screen Mode) -->
+      <div class="fs-ctrl-bar" id="fsCtrlBar">
+        <div class="fs-ctrl-group">
+          <button class="fs-pill-btn tap" onclick="adjustPdfZoom(-0.25)" title="Zoom Out">-</button>
+          <span id="fsZoomLabel" style="min-width:40px;text-align:center;font-weight:700;">100%</span>
+          <button class="fs-pill-btn tap" onclick="adjustPdfZoom(0.25)" title="Zoom In">+</button>
+          <button class="fs-pill-btn tap" id="fsSpreadBtn" onclick="togglePdfSpread()" title="1 or 2 Page Book Spread">২ পাতা</button>
+        </div>
+        <div class="fs-ctrl-group">
+          <button class="p-dot active" id="fsPtWhite" style="background:#FFFDF7;width:18px;height:18px;" onclick="setPaperTheme('white')" title="সাদা"></button>
+          <button class="p-dot" id="fsPtSepia" style="background:#F8F1E3;width:18px;height:18px;" onclick="setPaperTheme('sepia')" title="সেপিয়া"></button>
+          <button class="p-dot" id="fsPtNight" style="background:#111827;width:18px;height:18px;" onclick="setPaperTheme('night')" title="নাইট"></button>
+          <a class="fs-pill-btn tap" id="fsDriveLink" href="#" target="_blank" rel="noopener" style="display:none;">Drive PDF</a>
+          <button class="fs-pill-btn tap" onclick="setReaderFullscreen(false)" style="background:#DC2626;border-color:#EF4444;">✕ বের হন</button>
+        </div>
+      </div>
+
+      <!-- 3D Page-Flip Book Stage -->
+      <div class="book-stage" id="bookStage" ontouchstart="bookTouchStart(event)" ontouchend="bookTouchEnd(event)">
+        <div class="book-leaf" id="bookLeaf">
+          <div class="book-tap-zone left" onclick="flipBookPage(-1)" title="আগের পাতা"></div>
+          <div class="book-tap-zone right" onclick="flipBookPage(1)" title="পরের পাতা"></div>
+          <div class="book-page-head">
+            <span id="bookHeadSubj">আজহার একাডেমি</span>
+            <span id="bookPageBadge">পাতা ১ / ১</span>
+          </div>
+          <div class="book-page-content" id="bookPageContent"></div>
+          <div class="pdf-canvas-wrap" id="pdfCanvasWrap" style="display:none;">
+            <canvas id="pdfFlipCanvas"></canvas>
+            <div class="pdf-spine-crease"></div>
+            <canvas id="pdfFlipCanvasRight" style="display:none;"></canvas>
+          </div>
+          <div class="book-page-foot">
+            <span style="opacity:.65;">সোয়াইপ বা পাশে ট্যাপ করে পাতা উল্টান</span>
+            <span id="bookFootNum">১</span>
+          </div>
+        </div>
+        <div class="book-nav-row">
+          <button class="mini-btn tap" id="btnPrevPage" onclick="flipBookPage(-1)">◀ আগের</button>
+          <input type="range" class="book-slider" id="bookPageSlider" min="1" max="1" value="1" oninput="jumpBookPage(this.value)" aria-label="Page Slider" />
+          <span style="font-size:12px;font-weight:700;color:#1E293B;white-space:nowrap;" id="bookNavStatus">পাতা ১ / ১</span>
+          <button class="mini-btn dark tap" id="btnNextPage" onclick="flipBookPage(1)">পরের ▶</button>
+        </div>
+      </div>
+
+      <!-- Classic Scroll Reader Body -->
+      <div class="reader-body" id="readerBody" style="display:none;" onscroll="updateReaderScroll()"></div>
+
       <div class="reader-foot">
         <button class="btn-primary tap" id="readerDoneBtn" onclick="toggleDoneFromReader()"></button>
+        <button class="btn-outline tap" id="readerFsPdfFootBtn" onclick="openCurrentPdfFullScreen()" style="display:none;">⛶ ফুল-স্ক্রিন বই</button>
         <a class="btn-outline tap" id="readerPdfBtn" href="#" target="_blank" rel="noopener"></a>
       </div>
     </div>
@@ -1043,7 +1986,7 @@
       const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
       set('btnRefresh', SVG.refresh);
       set('chipAdmission', SVG.award + ' 2027 Admission Open');
-      set('chipVersion', SVG.sparkles + ' Flagship v3.5');
+      set('chipVersion', SVG.sparkles + ' Flagship v4.0');
       set('bannerIco', SVG.bell);
       set('qIcoNotes', SVG.bookOpen);
       set('qIcoBooks', SVG.books);
@@ -1060,6 +2003,7 @@
       set('btnBackSubj', SVG.chevLeft + ' সাবজেক্ট');
       set('segNotesBtn', SVG.fileText + ' নোটস');
       set('segBooksBtn', SVG.books + ' সরকারি বই');
+      set('segVaultBtn', SVG.fileText + ' আমার নোটবুক');
       set('icoSearchNotes', SVG.search);
       set('feeCardHead', SVG.creditCard + ' অনলাইন ফি জমা (UPI)');
       set('btnCopyUpi', SVG.copy + ' কপি');
@@ -1282,9 +2226,13 @@
       STATE.studySeg = seg;
       document.getElementById('segNotesBtn').classList.toggle('active', seg === 'notes');
       document.getElementById('segBooksBtn').classList.toggle('active', seg === 'books');
+      const vBtn = document.getElementById('segVaultBtn');
+      if (vBtn) vBtn.classList.toggle('active', seg === 'vault');
       document.getElementById('panel-notes').style.display = seg === 'notes' ? 'block' : 'none';
       document.getElementById('panel-books').style.display = seg === 'books' ? 'block' : 'none';
-      renderSubjectDetail();
+      const vPan = document.getElementById('panel-vault');
+      if (vPan) vPan.style.display = seg === 'vault' ? 'block' : 'none';
+      if (seg === 'vault') renderStudentVault(); else renderSubjectDetail();
     }
 
     function setNoteFilter(f) {
@@ -1339,7 +2287,7 @@
               <div class="note-summary">${esc(n.summary)}</div>
               <div class="note-actions">
                 <button class="btn-primary tap" onclick="openReader('${esc(n.id)}')">${SVG.bookOpen} নোটস পড়ুন</button>
-                ${n.pdfUrl ? `<a class="btn-outline tap" href="${esc(n.pdfUrl)}" target="_blank" rel="noopener">${SVG.fileText} PDF</a>` : ''}
+                ${n.pdfUrl ? `<button class="btn-outline tap" onclick="openPdfAsBook('${esc(n.id)}')">${SVG.bookOpen} ফুল-স্ক্রিন বই</button>` : ''}
                 <button class="btn-sq tap ${isDone ? 'done' : ''}" onclick="toggleDone('${esc(n.id)}')" aria-label="Mark Done">${SVG.check}</button>
                 <button class="btn-sq tap ${isStar ? 'star' : ''}" onclick="toggleStar('${esc(n.id)}')" aria-label="Bookmark">${isStar ? SVG.starFill : SVG.star}</button>
               </div>
@@ -1372,7 +2320,7 @@
                 <div class="book-title">${esc(b.title)}</div>
                 <div class="book-pub">${esc(b.publisher || 'West Bengal Board Official')}</div>
               </div>
-              <a class="book-btn tap" href="${esc(b.pdfUrl || GOVT_PORTAL)}" target="_blank" rel="noopener">${SVG.ext} বই খুলুন / PDF</a>
+              ${/drive\.google\.com\/file\/d\//.test(b.pdfUrl || '') ? `<button class="book-btn tap" style="border:none;cursor:pointer;font-family:inherit;" onclick="openExternalPdfAsBook('${esc(b.title)}','${esc((b.cls || '') + ' | ' + (b.subject || ''))}','${esc(b.pdfUrl)}')">${SVG.bookOpen} ফুল-স্ক্রিন বই</button>` : `<a class="book-btn tap" href="${esc(b.pdfUrl || GOVT_PORTAL)}" target="_blank" rel="noopener">${SVG.ext} বই খুলুন / PDF</a>`}
             </div>
           </div>`).join('');
       }
@@ -1566,11 +2514,12 @@
       try {
         const r = await postAPI({ action: 'auth_teacher', teacherId, pin });
         if (r.ok && r.teacher) {
-          STATE.teacherAuth = { id: teacherId, pin, info: r.teacher };
+          STATE.teacherAuth = { id: teacherId, pin, info: r.teacher, myAttendance: r.myAttendance || [] };
           document.getElementById('teacherLoginBox').style.display = 'none';
           document.getElementById('teacherDashBox').style.display = 'block';
           document.getElementById('tchDashName').textContent = r.teacher.name;
           document.getElementById('tchDashMeta').textContent = r.teacher.subjects + ' | ' + r.teacher.classes;
+          renderTeacherAttLog();
           showToast('টিচার পোর্টালে স্বাগতম');
         } else showToast('ভুল PIN, আবার চেষ্টা করুন');
       } catch (e) { showToast('সার্ভার সংযোগে সমস্যা'); }
@@ -1718,6 +2667,1843 @@
     if (cachedBoot) { try { Object.assign(STATE, JSON.parse(cachedBoot)); renderAll(); } catch (e) {} }
     refreshAll(false);
     sendAnalytics('APP_OPEN', 'v3.5-Flagship', /Mobi/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop');
+
+    // ==================== v4.0 BOOK FLIPBOOK READER ENGINE ====================
+    const BOOK_STATE = {
+      mode: 'book',
+      paper: localStorage.getItem('aa_paper_theme') || 'white',
+      pages: [],
+      pageIdx: 0,
+      pdfDoc: null,
+      pdfPage: 1,
+      pdfTotal: 0,
+      pdfZoom: 1.0,
+      spread: false,
+      fullscreen: false,
+      touchX: 0
+    };
+
+    function extractDriveFileIdClient(url) {
+      const m = String(url || '').match(/\/d\/([a-zA-Z0-9_-]{15,})|[?&]id=([a-zA-Z0-9_-]{15,})/);
+      return m ? (m[1] || m[2] || '') : '';
+    }
+
+    function syncBookPdfButtons(n) {
+      const hasPdf = !!(n && n.pdfUrl);
+      const qBtn = document.getElementById('btnOpenFsPdfQuick');
+      const fBtn = document.getElementById('readerFsPdfFootBtn');
+      const dLink = document.getElementById('fsDriveLink');
+      if (qBtn) qBtn.style.display = hasPdf ? 'inline-flex' : 'none';
+      if (fBtn) fBtn.style.display = hasPdf ? 'inline-flex' : 'none';
+      if (dLink) {
+        dLink.style.display = hasPdf ? 'inline-flex' : 'none';
+        if (hasPdf) dLink.href = n.pdfUrl;
+      }
+    }
+
+    const _origOpenReader = openReader;
+    openReader = function(noteId) {
+      _origOpenReader(noteId);
+      const n = STATE.readerNote;
+      if (!n) return;
+      const rawText = (n.content && n.content.trim().length > 20)
+        ? n.content.trim()
+        : ((n.summary || '') + '\n\n(পূর্ণাঙ্গ পিডিএফ পড়তে উপরের "আসল PDF বই" বা "ফুল-স্ক্রিন বই" বাটনে ট্যাপ করুন।)');
+      BOOK_STATE.pages = paginateTextForBook(rawText, 640);
+      BOOK_STATE.pageIdx = 0;
+      BOOK_STATE.pdfDoc = null;
+      BOOK_STATE.pdfPage = 1;
+      BOOK_STATE.pdfTotal = 0;
+      BOOK_STATE.pdfZoom = 1.0;
+      BOOK_STATE.spread = false;
+      syncBookPdfButtons(n);
+      document.getElementById('bookHeadSubj').textContent = (n.cls || 'Class 11') + ' | ' + (n.subject || 'আজহার একাডেমি');
+      setPaperTheme(BOOK_STATE.paper);
+      setReaderFullscreen(false);
+      setReaderMode('book');
+    };
+
+    function openPdfAsBook(noteId) {
+      openReader(noteId);
+      setReaderMode('pdf');
+      setReaderFullscreen(true);
+    }
+
+    function openCurrentPdfFullScreen() {
+      setReaderMode('pdf');
+      setReaderFullscreen(true);
+    }
+
+    function openExternalPdfAsBook(title, meta, pdfUrl) {
+      const virtualNote = { id: 'EXT_' + Date.now(), chapter: title, cls: meta, subject: 'সরকারি পাঠ্যবই', summary: title, content: '', pdfUrl: pdfUrl };
+      STATE.readerNote = virtualNote;
+      document.getElementById('readerTitle').textContent = title;
+      document.getElementById('readerMeta').textContent = meta || 'আজহার একাডেমি লাইব্রেরি';
+      BOOK_STATE.pages = [title];
+      BOOK_STATE.pageIdx = 0;
+      BOOK_STATE.pdfDoc = null;
+      BOOK_STATE.pdfPage = 1;
+      BOOK_STATE.pdfTotal = 0;
+      BOOK_STATE.pdfZoom = 1.0;
+      BOOK_STATE.spread = false;
+      syncBookPdfButtons(virtualNote);
+      document.getElementById('bookHeadSubj').textContent = meta || 'আজহার একাডেমি';
+      document.getElementById('readerModal').classList.add('open');
+      setPaperTheme(BOOK_STATE.paper);
+      setReaderMode('pdf');
+      setReaderFullscreen(true);
+    }
+
+    function setReaderFullscreen(on) {
+      BOOK_STATE.fullscreen = !!on;
+      const modal = document.getElementById('readerModal');
+      const fsBtn = document.getElementById('btnReaderFs');
+      if (modal) modal.classList.toggle('is-fullscreen', BOOK_STATE.fullscreen);
+      if (fsBtn) fsBtn.textContent = BOOK_STATE.fullscreen ? '✕ ছোট করুন' : '⛶ ফুল স্ক্রিন';
+      const zLbl = document.getElementById('fsZoomLabel');
+      if (zLbl) zLbl.textContent = Math.round(BOOK_STATE.pdfZoom * 100) + '%';
+      const spBtn = document.getElementById('fsSpreadBtn');
+      if (spBtn) spBtn.classList.toggle('active', BOOK_STATE.spread);
+
+      try {
+        if (BOOK_STATE.fullscreen) {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+      } catch (e) {}
+
+      if (BOOK_STATE.mode === 'pdf' && BOOK_STATE.pdfDoc) {
+        setTimeout(() => renderPdfFlipPage(BOOK_STATE.pdfPage), 120);
+      }
+    }
+
+    function toggleReaderFullscreen() {
+      setReaderFullscreen(!BOOK_STATE.fullscreen);
+    }
+
+    function adjustPdfZoom(delta) {
+      BOOK_STATE.pdfZoom = Math.max(0.75, Math.min(2.25, +(BOOK_STATE.pdfZoom + delta).toFixed(2)));
+      const zLbl = document.getElementById('fsZoomLabel');
+      if (zLbl) zLbl.textContent = Math.round(BOOK_STATE.pdfZoom * 100) + '%';
+      if (BOOK_STATE.mode === 'pdf' && BOOK_STATE.pdfDoc) {
+        renderPdfFlipPage(BOOK_STATE.pdfPage);
+      } else {
+        adjustReaderFont(delta > 0 ? 1 : -1);
+      }
+    }
+
+    function togglePdfSpread() {
+      BOOK_STATE.spread = !BOOK_STATE.spread;
+      const spBtn = document.getElementById('fsSpreadBtn');
+      if (spBtn) {
+        spBtn.classList.toggle('active', BOOK_STATE.spread);
+        spBtn.textContent = BOOK_STATE.spread ? '১ পাতা' : '২ পাতা';
+      }
+      if (BOOK_STATE.mode === 'pdf' && BOOK_STATE.pdfDoc) {
+        renderPdfFlipPage(BOOK_STATE.pdfPage);
+      }
+    }
+
+    function jumpBookPage(val) {
+      const target = parseInt(val, 10);
+      if (isNaN(target)) return;
+      if (BOOK_STATE.mode === 'pdf') {
+        if (!BOOK_STATE.pdfDoc) return;
+        BOOK_STATE.pdfPage = Math.max(1, Math.min(BOOK_STATE.pdfTotal, target));
+        renderPdfFlipPage(BOOK_STATE.pdfPage);
+      } else {
+        const total = BOOK_STATE.pages.length || 1;
+        BOOK_STATE.pageIdx = Math.max(0, Math.min(total - 1, target - 1));
+        renderBookTextPage();
+      }
+    }
+
+    const _origCloseReader = closeReader;
+    closeReader = function() {
+      if (BOOK_STATE.fullscreen) setReaderFullscreen(false);
+      _origCloseReader();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('readerModal');
+      if (!modal || !modal.classList.contains('open')) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); flipBookPage(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); flipBookPage(-1); }
+      else if (e.key === 'Escape') {
+        if (BOOK_STATE.fullscreen) setReaderFullscreen(false);
+        else closeReader();
+      } else if ((e.key === 'f' || e.key === 'F') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+        toggleReaderFullscreen();
+      }
+    });
+
+    const _origAdjustFont = adjustReaderFont;
+    adjustReaderFont = function(delta) {
+      _origAdjustFont(delta);
+      const bc = document.getElementById('bookPageContent');
+      if (bc) bc.style.fontSize = STATE.readerFontSize + 'px';
+    };
+
+    function paginateTextForBook(text, maxChars) {
+      const paras = String(text || '').split(/\n+/);
+      const pages = [];
+      let cur = '';
+      for (const p of paras) {
+        const line = p.trim();
+        if (!line) continue;
+        if ((cur.length + line.length + 2) > maxChars && cur.length > 120) {
+          pages.push(cur.trim());
+          cur = line + '\n\n';
+        } else {
+          cur += line + '\n\n';
+        }
+      }
+      if (cur.trim()) pages.push(cur.trim());
+      return pages.length ? pages : ['কোনো লেখা পাওয়া যায়নি।'];
+    }
+
+    function setPaperTheme(theme) {
+      BOOK_STATE.paper = theme;
+      localStorage.setItem('aa_paper_theme', theme);
+      const leaf = document.getElementById('bookLeaf');
+      if (leaf) {
+        leaf.classList.remove('theme-sepia', 'theme-night');
+        if (theme === 'sepia') leaf.classList.add('theme-sepia');
+        if (theme === 'night') leaf.classList.add('theme-night');
+      }
+      ['White', 'Sepia', 'Night'].forEach(t => {
+        const el = document.getElementById('pt' + t);
+        if (el) el.classList.toggle('active', t.toLowerCase() === theme);
+        const fsEl = document.getElementById('fsPt' + t);
+        if (fsEl) fsEl.classList.toggle('active', t.toLowerCase() === theme);
+      });
+    }
+
+    function setReaderMode(mode) {
+      BOOK_STATE.mode = mode;
+      document.getElementById('rmBookBtn').classList.toggle('active', mode === 'book');
+      document.getElementById('rmScrollBtn').classList.toggle('active', mode === 'scroll');
+      document.getElementById('rmPdfBtn').classList.toggle('active', mode === 'pdf');
+
+      const stage = document.getElementById('bookStage');
+      const body = document.getElementById('readerBody');
+      const textWrap = document.getElementById('bookPageContent');
+      const pdfWrap = document.getElementById('pdfCanvasWrap');
+
+      if (mode === 'scroll') {
+        stage.style.display = 'none';
+        body.style.display = 'block';
+      } else if (mode === 'book') {
+        body.style.display = 'none';
+        stage.style.display = 'flex';
+        textWrap.style.display = 'block';
+        pdfWrap.style.display = 'none';
+        renderBookTextPage();
+      } else if (mode === 'pdf') {
+        body.style.display = 'none';
+        stage.style.display = 'flex';
+        textWrap.style.display = 'none';
+        pdfWrap.style.display = 'flex';
+        loadPdfFlipbook();
+      }
+    }
+
+    function renderBookTextPage() {
+      const total = BOOK_STATE.pages.length || 1;
+      const idx = Math.max(0, Math.min(total - 1, BOOK_STATE.pageIdx));
+      BOOK_STATE.pageIdx = idx;
+      const bc = document.getElementById('bookPageContent');
+      bc.style.fontSize = STATE.readerFontSize + 'px';
+      bc.textContent = BOOK_STATE.pages[idx] || '';
+      bc.scrollTop = 0;
+      const label = 'পাতা ' + (idx + 1) + ' / ' + total;
+      document.getElementById('bookPageBadge').textContent = label;
+      document.getElementById('bookNavStatus').textContent = label;
+      document.getElementById('bookFootNum').textContent = String(idx + 1);
+      document.getElementById('readerProgFill').style.width = Math.round(((idx + 1) / total) * 100) + '%';
+      const sl = document.getElementById('bookPageSlider');
+      if (sl) { sl.max = total; sl.value = idx + 1; }
+    }
+
+    function flipBookPage(dir) {
+      const leaf = document.getElementById('bookLeaf');
+      if (BOOK_STATE.mode === 'pdf') {
+        if (!BOOK_STATE.pdfDoc) return;
+        const step = (BOOK_STATE.spread && window.innerWidth >= 700) ? 2 : 1;
+        const nextP = Math.max(1, Math.min(BOOK_STATE.pdfTotal, BOOK_STATE.pdfPage + (dir * step)));
+        if (nextP === BOOK_STATE.pdfPage) return showToast(dir > 0 ? 'এটাই শেষ পাতা' : 'এটাই প্রথম পাতা');
+        animateLeaf(leaf, dir, () => {
+          BOOK_STATE.pdfPage = nextP;
+          renderPdfFlipPage(nextP);
+        });
+        return;
+      }
+      const nextIdx = BOOK_STATE.pageIdx + dir;
+      if (nextIdx < 0 || nextIdx >= BOOK_STATE.pages.length) return showToast(dir > 0 ? 'এটাই শেষ পাতা' : 'এটাই প্রথম পাতা');
+      animateLeaf(leaf, dir, () => {
+        BOOK_STATE.pageIdx = nextIdx;
+        renderBookTextPage();
+      });
+    }
+
+    function animateLeaf(leaf, dir, cb) {
+      const cls = dir > 0 ? 'flip-next' : 'flip-prev';
+      leaf.classList.add(cls);
+      setTimeout(() => {
+        cb();
+        leaf.classList.remove(cls);
+      }, 170);
+    }
+
+    function bookTouchStart(e) {
+      if (e.touches && e.touches.length === 1) BOOK_STATE.touchX = e.touches[0].clientX;
+    }
+    function bookTouchEnd(e) {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - BOOK_STATE.touchX;
+      if (Math.abs(dx) > 48) flipBookPage(dx < 0 ? 1 : -1);
+    }
+
+    async function loadPdfFlipbook() {
+      const n = STATE.readerNote;
+      const wrap = document.getElementById('pdfCanvasWrap');
+      if (!n || !n.pdfUrl) {
+        wrap.innerHTML = '<div style="text-align:center;padding:20px;font-size:13px;color:var(--muted);">এই নোটের সাথে কোনো PDF যুক্ত নেই।</div>';
+        return;
+      }
+      if (BOOK_STATE.pdfDoc) {
+        renderPdfFlipPage(BOOK_STATE.pdfPage);
+        return;
+      }
+      wrap.classList.remove('spread-mode');
+      wrap.innerHTML = '<div style="text-align:center;padding:28px;font-size:13.5px;font-weight:700;">আসল PDF বই লোড হচ্ছে...</div>';
+      try {
+        if (!window.pdfjsLib) throw new Error('PDF.js লোড হয়নি');
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const r = await postAPI({ action: 'get_pdf_base64', pdfUrl: n.pdfUrl });
+        if (!r.ok || !r.base64) throw new Error(r.error || 'PDF পড়া যায়নি');
+        const bin = atob(r.base64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        BOOK_STATE.pdfDoc = await window.pdfjsLib.getDocument({ data: arr }).promise;
+        BOOK_STATE.pdfTotal = BOOK_STATE.pdfDoc.numPages;
+        BOOK_STATE.pdfPage = 1;
+        wrap.innerHTML = '<canvas id="pdfFlipCanvas"></canvas><div class="pdf-spine-crease"></div><canvas id="pdfFlipCanvasRight" style="display:none;"></canvas>';
+        renderPdfFlipPage(1);
+      } catch (err) {
+        const dId = extractDriveFileIdClient(n.pdfUrl);
+        if (dId) {
+          wrap.innerHTML = `<iframe class="pdf-iframe-book" src="https://drive.google.com/file/d/${dId}/preview" allow="autoplay; fullscreen"></iframe>`;
+          document.getElementById('bookPageBadge').textContent = 'Full-Screen PDF Book';
+          document.getElementById('bookNavStatus').textContent = 'Drive Book View';
+        } else {
+          wrap.innerHTML = `<div style="text-align:center;padding:20px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">ইনলাইন PDF বুক রিডার লোড হয়নি</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">নিচের বাটনে চাপ দিয়ে সরাসরি PDF পড়ুন।</div>
+            <a class="btn-primary tap" style="text-decoration:none;display:inline-flex;width:auto;" href="${esc(n.pdfUrl)}" target="_blank" rel="noopener">সরাসরি PDF খুলুন</a>
+          </div>`;
+        }
+      }
+    }
+
+    async function renderSinglePdfCanvas(pageNum, canvasEl, baseScale) {
+      const page = await BOOK_STATE.pdfDoc.getPage(pageNum);
+      const ctx = canvasEl.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vp = page.getViewport({ scale: baseScale * BOOK_STATE.pdfZoom * dpr });
+      canvasEl.width = vp.width;
+      canvasEl.height = vp.height;
+      canvasEl.style.width = Math.round(vp.width / dpr) + 'px';
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    }
+
+    async function renderPdfFlipPage(num) {
+      if (!BOOK_STATE.pdfDoc) return;
+      const wrap = document.getElementById('pdfCanvasWrap');
+      const cLeft = document.getElementById('pdfFlipCanvas');
+      const cRight = document.getElementById('pdfFlipCanvasRight');
+      if (!cLeft || !wrap) return;
+
+      const useSpread = BOOK_STATE.spread && window.innerWidth >= 700 && num < BOOK_STATE.pdfTotal;
+      wrap.classList.toggle('spread-mode', useSpread);
+
+      const baseScale = BOOK_STATE.fullscreen ? (useSpread ? 1.05 : 1.55) : 1.35;
+      await renderSinglePdfCanvas(num, cLeft, baseScale);
+
+      if (useSpread && cRight) {
+        cRight.style.display = 'block';
+        await renderSinglePdfCanvas(num + 1, cRight, baseScale);
+      } else if (cRight) {
+        cRight.style.display = 'none';
+      }
+
+      const label = useSpread
+        ? ('PDF পাতা ' + num + '-' + (num + 1) + ' / ' + BOOK_STATE.pdfTotal)
+        : ('PDF পাতা ' + num + ' / ' + BOOK_STATE.pdfTotal);
+      document.getElementById('bookPageBadge').textContent = label;
+      document.getElementById('bookNavStatus').textContent = label;
+      document.getElementById('bookFootNum').textContent = useSpread ? (num + '-' + (num + 1)) : String(num);
+      document.getElementById('readerProgFill').style.width = Math.round((Math.min(BOOK_STATE.pdfTotal, useSpread ? num + 1 : num) / BOOK_STATE.pdfTotal) * 100) + '%';
+      const sl = document.getElementById('bookPageSlider');
+      if (sl) { sl.max = BOOK_STATE.pdfTotal; sl.value = num; }
+    }
+
+    // ==================== v4.0 STUDENT PERSONAL VAULT (MY NOTEBOOK) ====================
+    function getStudentVault() {
+      try { return JSON.parse(localStorage.getItem('aa_student_vault') || '[]'); } catch (e) { return []; }
+    }
+    function setStudentVault(arr) {
+      localStorage.setItem('aa_student_vault', JSON.stringify(arr));
+    }
+
+    function savePersonalNote() {
+      const title = (document.getElementById('vaultTitleIn').value || '').trim();
+      const body = (document.getElementById('vaultBodyIn').value || '').trim();
+      if (!title || !body) return showToast('নোটের শিরোনাম ও লেখা দুটোই দিন');
+      const vault = getStudentVault();
+      vault.unshift({
+        id: 'V-' + Date.now(),
+        cls: STATE.activeClass || 'Class 11',
+        subject: STATE.activeSubject || 'General',
+        title,
+        body,
+        date: new Date().toLocaleDateString('bn-IN')
+      });
+      setStudentVault(vault);
+      document.getElementById('vaultTitleIn').value = '';
+      document.getElementById('vaultBodyIn').value = '';
+      renderStudentVault();
+      showToast('আপনার নোটবুকে সেভ হয়েছে');
+    }
+
+    function saveCurrentNoteToVault() {
+      const n = STATE.readerNote;
+      if (!n) return;
+      const vault = getStudentVault();
+      if (vault.some(x => x.sourceId === n.id)) return showToast('এই নোটটি ইতিমধ্যেই আপনার নোটবুকে আছে');
+      vault.unshift({
+        id: 'V-' + Date.now(),
+        sourceId: n.id,
+        cls: n.cls || 'Class 11',
+        subject: n.subject || 'General',
+        title: n.chapter,
+        body: n.content || n.summary || '',
+        date: new Date().toLocaleDateString('bn-IN')
+      });
+      setStudentVault(vault);
+      showToast('আপনার নোটবুকে সেভ করা হয়েছে');
+    }
+
+    function deletePersonalNote(id) {
+      const vault = getStudentVault().filter(x => x.id !== id);
+      setStudentVault(vault);
+      renderStudentVault();
+      showToast('নোট মুছে ফেলা হয়েছে');
+    }
+
+    function renderStudentVault() {
+      const wrap = document.getElementById('studentVaultList');
+      if (!wrap) return;
+      const vault = getStudentVault();
+      if (!vault.length) {
+        wrap.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:20px;">এখনও কোনো নিজস্ব নোট সেভ করা হয়নি। উপরে লিখে সেভ করুন বা যেকোনো নোট পড়ার সময় "নোটবুকে সেভ" চাপুন।</div>';
+        return;
+      }
+      wrap.innerHTML = vault.map(v => `
+        <div class="vault-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+            <div>
+              <span class="badge b-blue">${esc(v.cls)} | ${esc(v.subject)}</span>
+              <span class="badge b-slate">${esc(v.date || '')}</span>
+            </div>
+            <button class="mini-btn tap" onclick="deletePersonalNote('${esc(v.id)}')">মুছুন</button>
+          </div>
+          <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">${esc(v.title)}</div>
+          <div style="font-size:12.5px;color:var(--muted);white-space:pre-wrap;max-height:110px;overflow:hidden;">${esc(v.body)}</div>
+        </div>`).join('');
+    }
+
+    async function backupStudentVault() {
+      const payload = {
+        app: 'Azhar Academy Personal Vault',
+        version: '4.0',
+        exportedAt: new Date().toISOString(),
+        doneIds: STATE.doneIds || [],
+        starIds: STATE.starIds || [],
+        notes: getStudentVault()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const fileName = 'AzharAcademy_MyVault_Backup.json';
+      try {
+        const file = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Azhar Academy Vault Backup', text: 'আপনার নিজস্ব নোটবুক ব্যাকআপ গুগল ড্রাইভে সেভ করুন' });
+          showToast('ব্যাকআপ শেয়ার বা গুগল ড্রাইভে সেভ করুন');
+          return;
+        }
+      } catch (e) {}
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      a.click();
+      showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে (গুগল ড্রাইভে রেখে দিন)');
+    }
+
+    function restoreStudentVault(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (Array.isArray(data.notes)) setStudentVault(data.notes);
+          if (Array.isArray(data.doneIds)) { STATE.doneIds = data.doneIds; localStorage.setItem('aa_done_ids', JSON.stringify(data.doneIds)); }
+          if (Array.isArray(data.starIds)) { STATE.starIds = data.starIds; localStorage.setItem('aa_star_ids', JSON.stringify(data.starIds)); }
+          renderStudentVault();
+          renderAll();
+          showToast('আপনার ব্যক্তিগত ডেটা সফলভাবে রিস্টোর হয়েছে');
+        } catch (e) { showToast('সঠিক ব্যাকআপ ফাইল নয়'); }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    // ==================== v4.0 TEACHER SMART UPLOAD + BENGALI VOICE + AUTO PDF ====================
+    const TEACHER_UPLOAD = { photos: [], recognition: null, isRecording: false };
+
+    function setTeacherTab(tab) {
+      ['main', 'upload', 'log'].forEach(k => {
+        const b = document.getElementById('tTab' + k.charAt(0).toUpperCase() + k.slice(1));
+        const p = document.getElementById('teacher-panel-' + k);
+        if (b) b.classList.toggle('active', k === tab);
+        if (p) p.style.display = k === tab ? 'block' : 'none';
+      });
+      if (tab === 'log') renderTeacherAttLog();
+    }
+
+    function renderTeacherAttLog() {
+      const wrap = document.getElementById('tchMyAttList');
+      if (!wrap || !STATE.teacherAuth) return;
+      const list = STATE.teacherAuth.myAttendance || [];
+      if (!list.length) {
+        wrap.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">এখনও কোনো হাজিরা নথিভুক্ত হয়নি।</div>';
+        return;
+      }
+      wrap.innerHTML = list.map(a => `
+        <div class="t-log-item">
+          <div style="font-weight:700;color:var(--ink);">${esc(a.date || a.time)} | ${esc(a.cls || '')}</div>
+          <div style="color:var(--muted);margin-top:2px;">${esc(a.topic || a.subject || 'ক্লাস সম্পন্ন')}</div>
+        </div>`).join('');
+    }
+
+    function toggleBengaliVoice() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return showToast('এই ব্রাউজারে ভয়েস টাইপিং সাপোর্ট নেই, কিবোর্ডের মাইক ব্যবহার করুন');
+      const btn = document.getElementById('btnVoiceNote');
+      if (TEACHER_UPLOAD.isRecording && TEACHER_UPLOAD.recognition) {
+        TEACHER_UPLOAD.recognition.stop();
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'bn-IN';
+      rec.continuous = true;
+      rec.interimResults = false;
+      TEACHER_UPLOAD.recognition = rec;
+      TEACHER_UPLOAD.isRecording = true;
+      btn.classList.add('recording');
+      btn.textContent = 'শুনছি... (থামাতে আবার ট্যাপ করুন)';
+
+      rec.onresult = (e) => {
+        let added = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) added += e.results[i][0].transcript + ' ';
+        }
+        const box = document.getElementById('tUpVoiceText');
+        box.value = (box.value ? box.value + ' ' : '') + added.trim();
+        autoDetectMetaFromVoice(box.value);
+      };
+      rec.onerror = () => { showToast('ভয়েস রেকর্ডিংয়ে সমস্যা হয়েছে'); };
+      rec.onend = () => {
+        TEACHER_UPLOAD.isRecording = false;
+        btn.classList.remove('recording');
+        btn.textContent = 'বাংলা ভয়েস টাইপিং চালু করুন (মুখে বলুন)';
+      };
+      rec.start();
+    }
+
+    function autoDetectMetaFromVoice(txt) {
+      const t = String(txt || '').toLowerCase();
+      const map = [
+        ['ভূগোল', 'Geography'], ['geography', 'Geography'],
+        ['বাংলা', 'Bengali'], ['bengali', 'Bengali'],
+        ['ইংরেজি', 'English'], ['english', 'English'],
+        ['ইতিহাস', 'History'], ['history', 'History'],
+        ['রাষ্ট্রবিজ্ঞান', 'Political Science'], ['political', 'Political Science'],
+        ['দর্শন', 'Philosophy'], ['philosophy', 'Philosophy'],
+        ['নিউট্রিশন', 'Nutrition'], ['nutrition', 'Nutrition'],
+        ['গণিত', 'Mathematics'], ['অঙ্ক', 'Mathematics'],
+        ['বিজ্ঞান', 'Science']
+      ];
+      for (const [k, v] of map) {
+        if (t.includes(k)) { document.getElementById('tUpSubj').value = v; break; }
+      }
+      if (t.includes('১২') || t.includes('দ্বাদশ') || t.includes('12')) document.getElementById('tUpCls').value = 'Class 12';
+      else if (t.includes('১১') || t.includes('একাদশ') || t.includes('11')) document.getElementById('tUpCls').value = 'Class 11';
+      else if (t.includes('১০') || t.includes('দশম') || t.includes('10')) document.getElementById('tUpCls').value = 'Class 10';
+    }
+
+    function handleTeacherPhotos(ev) {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          TEACHER_UPLOAD.photos.push(String(reader.result || ''));
+          renderTeacherThumbs();
+        };
+        reader.readAsDataURL(file);
+      });
+      ev.target.value = '';
+    }
+
+    function removeTeacherPhoto(idx) {
+      TEACHER_UPLOAD.photos.splice(idx, 1);
+      renderTeacherThumbs();
+    }
+
+    function renderTeacherThumbs() {
+      const grid = document.getElementById('tUpThumbGrid');
+      if (!grid) return;
+      grid.innerHTML = TEACHER_UPLOAD.photos.map((src, i) => `
+        <div class="thumb-item">
+          <img src="${src}" alt="Page ${i + 1}" />
+          <button type="button" class="thumb-del" onclick="removeTeacherPhoto(${i})">x</button>
+        </div>`).join('');
+    }
+
+    function compressPhotoToCanvas(dataUrl, boostScan) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1240;
+          const scale = Math.min(1, maxW / img.width);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          if (boostScan) ctx.filter = 'contrast(1.22) brightness(1.06)';
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve({ dataUrl: c.toDataURL('image/jpeg', 0.78), w, h });
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function buildBrandedA4PdfFromPhotos(photoList, boostScan, metaTitle) {
+      if (!window.jspdf || !window.jspdf.jsPDF || !photoList.length) return null;
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const sealImg = document.querySelector('.topbar-seal');
+      const sealSrc = sealImg ? sealImg.src : '';
+
+      for (let i = 0; i < photoList.length; i++) {
+        if (i > 0) pdf.addPage();
+        const item = await compressPhotoToCanvas(photoList[i], boostScan);
+        // Top Azhar Academy Header (ZERO teacher name)
+        pdf.setFillColor(15, 23, 42);
+        pdf.rect(0, 0, 210, 16, 'F');
+        if (sealSrc) { try { pdf.addImage(sealSrc, 'PNG', 6, 2, 12, 12); } catch (e) {} }
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFontSize(11);
+        pdf.text('AZHAR ACADEMY | Official Study Material', 22, 9.5);
+        pdf.setFontSize(8.5);
+        pdf.text(String(metaTitle || 'WBCHSE / WBBSE').slice(0, 68), 22, 14);
+
+        const maxW = 194, maxH = 266;
+        const ratio = Math.min(maxW / item.w, maxH / item.h);
+        const dw = item.w * ratio, dh = item.h * ratio;
+        const x = (210 - dw) / 2;
+        pdf.addImage(item.dataUrl, 'JPEG', x, 20, dw, dh);
+      }
+      return pdf;
+    }
+
+    async function submitTeacherSmartUpload() {
+      if (!STATE.teacherAuth) return showToast('আগে টিচার পোর্টালে লগইন করুন');
+      const cls = document.getElementById('tUpCls').value;
+      const subject = document.getElementById('tUpSubj').value;
+      const chapter = (document.getElementById('tUpChapter').value || '').trim();
+      const voiceNote = (document.getElementById('tUpVoiceText').value || '').trim();
+      const boostScan = document.getElementById('tUpScanBoost').checked;
+      const useAI = document.getElementById('tUpUseAI').checked;
+      const saveLocal = document.getElementById('tUpSaveLocal').checked;
+
+      if (!TEACHER_UPLOAD.photos.length && !voiceNote) {
+        return showToast('অন্তত ১টি ছবি তুলুন অথবা ভয়েস/টেক্সটে নোট লিখুন');
+      }
+
+      const btn = document.getElementById('btnTeacherUploadGo');
+      btn.disabled = true;
+      btn.textContent = 'PDF তৈরি ও একাডেমি ড্রাইভে আপলোড হচ্ছে...';
+
+      try {
+        let pdfBase64 = '';
+        let previewImageBase64 = '';
+
+        if (TEACHER_UPLOAD.photos.length) {
+          const firstComp = await compressPhotoToCanvas(TEACHER_UPLOAD.photos[0], boostScan);
+          previewImageBase64 = firstComp.dataUrl;
+          const pdfDoc = await buildBrandedA4PdfFromPhotos(TEACHER_UPLOAD.photos, boostScan, cls + ' | ' + subject);
+          if (pdfDoc) {
+            if (saveLocal) pdfDoc.save('AzharAcademy_' + subject + '.pdf');
+            pdfBase64 = pdfDoc.output('datauristring');
+          }
+        }
+
+        const r = await postAPI({
+          action: 'teacher_smart_upload',
+          teacherId: STATE.teacherAuth.id,
+          teacherPin: STATE.teacherAuth.pin,
+          cls,
+          subject,
+          chapter,
+          voiceNote,
+          useAI,
+          pdfBase64,
+          previewImageBase64
+        });
+
+        if (r.ok) {
+          TEACHER_UPLOAD.photos = [];
+          renderTeacherThumbs();
+          document.getElementById('tUpChapter').value = '';
+          document.getElementById('tUpVoiceText').value = '';
+          showToast('নোটস একাডেমি ড্রাইভে আপলোড ও লাইভ হয়েছে!');
+          refreshAll();
+        } else {
+          showToast('আপলোড ব্যর্থ: ' + (r.error || 'অজানা ত্রুটি'));
+        }
+      } catch (e) {
+        showToast('নেটওয়ার্ক বা ফাইল সাইজ সমস্যা, আবার চেষ্টা করুন');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'একাডেমি ড্রাইভে আপলোড ও লাইভ করুন';
+      }
+    }
+  
+// AA_REAL_BOOK_JS_START
+    const AA_BOOK = {
+      mode: 'flip',
+      paper: localStorage.getItem('aa_paper_theme') || 'white',
+      images: [],
+      pageIdx: 0,
+      zoom: 1.0,
+      flipInst: null,
+      note: null,
+      isDriveIframe: false,
+      hudHidden: false,
+      lastTap: 0
+    };
+
+    function showAaLoader(show, mainText, subText) {
+      const el = document.getElementById('abLoader');
+      if (!el) return;
+      el.classList.toggle('show', !!show);
+      if (mainText) document.getElementById('abLoaderText').textContent = mainText;
+      if (subText) document.getElementById('abLoaderSub').textContent = subText;
+    }
+
+    function destroyAaFlip() {
+      if (AA_BOOK.flipInst) {
+        try { AA_BOOK.flipInst.destroy(); } catch (e) {}
+        AA_BOOK.flipInst = null;
+      }
+      const host = document.getElementById('abFlipHost');
+      if (host) host.innerHTML = '';
+    }
+
+    function setAaPaper(p) {
+      AA_BOOK.paper = p;
+      localStorage.setItem('aa_paper_theme', p);
+      const ov = document.getElementById('aaBookOverlay');
+      ov.classList.remove('paper-white', 'paper-sepia', 'paper-night');
+      ov.classList.add('paper-' + p);
+      ['White', 'Sepia', 'Night'].forEach(k => {
+        const d = document.getElementById('abDot' + k);
+        if (d) d.classList.toggle('active', k.toLowerCase() === p);
+      });
+    }
+
+    function updateAaPageUI(idx0) {
+      const total = AA_BOOK.images.length || 1;
+      AA_BOOK.pageIdx = Math.max(0, Math.min(total - 1, idx0));
+      document.getElementById('abPageLbl').textContent = (AA_BOOK.pageIdx + 1) + ' / ' + total;
+      const sl = document.getElementById('abPageSlider');
+      sl.max = total;
+      sl.value = AA_BOOK.pageIdx + 1;
+    }
+
+    function renderTextToBookPages(text, title, meta) {
+      // Converts structured Bengali/English note text into crisp A4 Canvas page images for real StPageFlip curl!
+      const W = 800, H = 1130;
+      const padX = 64, topY = 104, botY = 1042, maxW = W - padX * 2;
+      const lineH = 38;
+      const rawLines = [];
+      const tempC = document.createElement('canvas');
+      tempC.width = W; tempC.height = H;
+      const tCtx = tempC.getContext('2d');
+      tCtx.font = "24px 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif";
+
+      String(text || '').split('\n').forEach(para => {
+        const p = para.trim();
+        if (!p) { rawLines.push(''); return; }
+        const words = p.split(/\s+/);
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? (cur + ' ' + w) : w;
+          if (tCtx.measureText(test).width > maxW && cur) {
+            rawLines.push(cur);
+            cur = w;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) rawLines.push(cur);
+      });
+
+      const perPage = Math.max(12, Math.floor((botY - topY) / lineH));
+      const chunks = [];
+      for (let i = 0; i < rawLines.length; i += perPage) {
+        chunks.push(rawLines.slice(i, i + perPage));
+      }
+      if (!chunks.length) chunks.push([title || '']);
+
+      const pages = [];
+      chunks.forEach((lines, idx) => {
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFDF7';
+        ctx.fillRect(0, 0, W, H);
+        // Subtle book binding edge shading
+        const g = ctx.createLinearGradient(0, 0, 28, 0);
+        g.addColorStop(0, 'rgba(15,23,42,0.09)');
+        g.addColorStop(1, 'rgba(15,23,42,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 28, H);
+        // Header bar
+        ctx.fillStyle = '#1E3A8A';
+        ctx.fillRect(padX, 42, W - padX * 2, 3);
+        ctx.fillStyle = '#475569';
+        ctx.font = "700 18px 'Hind Siliguri', system-ui, sans-serif";
+        ctx.fillText('AZHAR ACADEMY', padX, 74);
+        ctx.textAlign = 'right';
+        ctx.fillText(String(meta || '').slice(0, 38), W - padX, 74);
+        ctx.textAlign = 'left';
+
+        // Content
+        ctx.fillStyle = '#0F172A';
+        ctx.font = "24px 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif";
+        let y = topY + 26;
+        lines.forEach(ln => {
+          if (ln) ctx.fillText(ln, padX, y);
+          y += lineH;
+        });
+
+        // Footer
+        ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+        ctx.beginPath(); ctx.moveTo(padX, H - 62); ctx.lineTo(W - padX, H - 62); ctx.stroke();
+        ctx.fillStyle = '#64748B';
+        ctx.font = "600 17px 'Hind Siliguri', system-ui, sans-serif";
+        ctx.fillText(String(title || '').slice(0, 44), padX, H - 34);
+        ctx.textAlign = 'right';
+        ctx.fillText((idx + 1) + ' / ' + chunks.length, W - padX, H - 34);
+        pages.push(c.toDataURL('image/jpeg', 0.88));
+      });
+      return pages;
+    }
+
+    function initAaFlipbook() {
+      destroyAaFlip();
+      if (!AA_BOOK.images.length) return;
+      const wrap = document.getElementById('abFlipWrap');
+      const host = document.getElementById('abFlipHost');
+      wrap.style.display = 'flex';
+      const availW = Math.max(300, window.innerWidth - 28);
+      const availH = Math.max(380, window.innerHeight - 134);
+      const isPortrait = window.innerWidth < 720;
+
+      let pageW, pageH;
+      if (isPortrait) {
+        pageW = Math.min(availW, Math.round(availH * 0.707));
+        pageH = Math.round(pageW / 0.707);
+        if (pageH > availH) { pageH = availH; pageW = Math.round(pageH * 0.707); }
+      } else {
+        pageW = Math.min(Math.floor(availW / 2) - 8, Math.round(availH * 0.707));
+        pageH = Math.round(pageW / 0.707);
+        if (pageH > availH) { pageH = availH; pageW = Math.round(pageH * 0.707); }
+      }
+
+      if (window.St && typeof window.St.PageFlip === 'function') {
+        try {
+          const pf = new window.St.PageFlip(host, {
+            width: Math.max(240, pageW),
+            height: Math.max(320, pageH),
+            size: 'stretch',
+            minWidth: 220,
+            maxWidth: 920,
+            minHeight: 300,
+            maxHeight: 1300,
+            drawShadow: true,
+            maxShadowOpacity: 0.55,
+            showCover: false,
+            mobileScrollSupport: false,
+            usePortrait: true,
+            flippingTime: 650,
+            swipeDistance: 28,
+            startPage: Math.min(AA_BOOK.pageIdx, AA_BOOK.images.length - 1)
+          });
+          pf.loadFromImages(AA_BOOK.images);
+          pf.on('flip', (e) => { updateAaPageUI(Number(e.data) || 0); });
+          AA_BOOK.flipInst = pf;
+          updateAaPageUI(AA_BOOK.pageIdx);
+          return;
+        } catch (err) {
+          console.warn('StPageFlip fallback to horizontal swipe:', err);
+        }
+      }
+      // Graceful fallback if CDN blocked
+      setAaBookMode('swipe');
+    }
+
+    function buildAaSwipePages() {
+      const wrap = document.getElementById('abSwipeWrap');
+      wrap.innerHTML = AA_BOOK.images.map((src, i) => `
+        <div class="ab-swipe-page" data-idx="${i}">
+          <img class="ab-sheet-img" src="${src}" alt="Page ${i + 1}" loading="lazy" />
+        </div>`).join('');
+      applyAaZoom();
+      setTimeout(() => { wrap.scrollLeft = AA_BOOK.pageIdx * window.innerWidth; }, 40);
+    }
+
+    function buildAaScrollPages() {
+      const wrap = document.getElementById('abScrollWrap');
+      wrap.innerHTML = AA_BOOK.images.map((src, i) => `
+        <div class="ab-scroll-page-card" data-idx="${i}">
+          <img class="ab-sheet-img" src="${src}" alt="Page ${i + 1}" loading="lazy" />
+          <div class="ab-scroll-num">পাতা ${i + 1} / ${AA_BOOK.images.length}</div>
+        </div>`).join('');
+      applyAaZoom();
+      setTimeout(() => {
+        const cards = wrap.querySelectorAll('.ab-scroll-page-card');
+        if (cards[AA_BOOK.pageIdx]) cards[AA_BOOK.pageIdx].scrollIntoView({ behavior: 'auto' });
+      }, 40);
+    }
+
+    function setAaBookMode(mode) {
+      AA_BOOK.mode = mode;
+      ['Flip', 'Swipe', 'Scroll'].forEach(k => {
+        const b = document.getElementById('abMode' + k);
+        if (b) b.classList.toggle('active', k.toLowerCase() === mode);
+      });
+      const flipW = document.getElementById('abFlipWrap');
+      const swipeW = document.getElementById('abSwipeWrap');
+      const scrollW = document.getElementById('abScrollWrap');
+      const ifW = document.getElementById('abIframeWrap');
+
+      if (AA_BOOK.isDriveIframe) {
+        flipW.style.display = 'none';
+        swipeW.classList.remove('active');
+        scrollW.classList.remove('active');
+        ifW.classList.add('active');
+        return;
+      }
+      ifW.classList.remove('active');
+      if (mode === 'flip') {
+        swipeW.classList.remove('active');
+        scrollW.classList.remove('active');
+        flipW.style.display = 'flex';
+        initAaFlipbook();
+      } else if (mode === 'swipe') {
+        destroyAaFlip();
+        flipW.style.display = 'none';
+        scrollW.classList.remove('active');
+        swipeW.classList.add('active');
+        buildAaSwipePages();
+      } else {
+        destroyAaFlip();
+        flipW.style.display = 'none';
+        swipeW.classList.remove('active');
+        scrollW.classList.add('active');
+        buildAaScrollPages();
+      }
+    }
+
+    function onAaSwipeScroll() {
+      if (AA_BOOK.mode !== 'swipe') return;
+      const w = document.getElementById('abSwipeWrap');
+      const idx = Math.round(w.scrollLeft / Math.max(1, window.innerWidth));
+      if (idx !== AA_BOOK.pageIdx) updateAaPageUI(idx);
+    }
+
+    function onAaVertScroll() {
+      if (AA_BOOK.mode !== 'scroll') return;
+      const wrap = document.getElementById('abScrollWrap');
+      const cards = wrap.querySelectorAll('.ab-scroll-page-card');
+      const mid = wrap.scrollTop + wrap.clientHeight * 0.4;
+      for (let i = 0; i < cards.length; i++) {
+        if (cards[i].offsetTop + cards[i].offsetHeight >= mid) {
+          if (i !== AA_BOOK.pageIdx) updateAaPageUI(i);
+          break;
+        }
+      }
+    }
+
+    function aaBookPrev() {
+      if (AA_BOOK.isDriveIframe) return;
+      if (AA_BOOK.mode === 'flip' && AA_BOOK.flipInst) { AA_BOOK.flipInst.flipPrev(); return; }
+      aaBookGoTo(AA_BOOK.pageIdx); // 1-based current - 1 = pageIdx
+    }
+    function aaBookNext() {
+      if (AA_BOOK.isDriveIframe) return;
+      if (AA_BOOK.mode === 'flip' && AA_BOOK.flipInst) { AA_BOOK.flipInst.flipNext(); return; }
+      aaBookGoTo(AA_BOOK.pageIdx + 2);
+    }
+    function aaBookGoTo(oneBased) {
+      const idx = Math.max(0, Math.min((AA_BOOK.images.length || 1) - 1, parseInt(oneBased, 10) - 1));
+      AA_BOOK.pageIdx = idx;
+      updateAaPageUI(idx);
+      if (AA_BOOK.mode === 'flip' && AA_BOOK.flipInst) {
+        try { AA_BOOK.flipInst.flip(idx); } catch (e) { AA_BOOK.flipInst.turnToPage(idx); }
+      } else if (AA_BOOK.mode === 'swipe') {
+        document.getElementById('abSwipeWrap').scrollLeft = idx * window.innerWidth;
+      } else if (AA_BOOK.mode === 'scroll') {
+        const cards = document.getElementById('abScrollWrap').querySelectorAll('.ab-scroll-page-card');
+        if (cards[idx]) cards[idx].scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function aaBookZoom(delta) {
+      AA_BOOK.zoom = Math.max(0.75, Math.min(2.2, +(AA_BOOK.zoom + delta).toFixed(2)));
+      document.getElementById('abZoomLbl').textContent = Math.round(AA_BOOK.zoom * 100) + '%';
+      applyAaZoom();
+    }
+    function applyAaZoom() {
+      const pct = Math.round(AA_BOOK.zoom * 100);
+      document.querySelectorAll('#abScrollWrap .ab-sheet-img').forEach(img => {
+        img.style.width = (AA_BOOK.zoom <= 1 ? 'min(94vw, 820px)' : (pct * 0.94) + 'vw');
+        img.style.maxWidth = 'none';
+      });
+      document.querySelectorAll('#abSwipeWrap .ab-sheet-img').forEach(img => {
+        img.style.transform = AA_BOOK.zoom === 1 ? '' : ('scale(' + AA_BOOK.zoom + ')');
+        img.style.transformOrigin = 'center center';
+      });
+      if (AA_BOOK.mode === 'flip') {
+        const host = document.getElementById('abFlipHost');
+        if (host) host.style.transform = AA_BOOK.zoom === 1 ? '' : ('scale(' + AA_BOOK.zoom + ')');
+      }
+    }
+
+    function onAaStageTap(e) {
+      // Only toggle HUD when tapping the stage cleanly in swipe/scroll or top/bottom center
+      if (e.target.closest('button, input, a, .ab-hud-top, .ab-hud-bot')) return;
+      const w = window.innerWidth;
+      if (AA_BOOK.mode === 'flip' && (e.clientX < w * 0.25 || e.clientX > w * 0.75)) return;
+      const now = Date.now();
+      if (now - AA_BOOK.lastTap < 250) return;
+      AA_BOOK.lastTap = now;
+      AA_BOOK.hudHidden = !AA_BOOK.hudHidden;
+      document.getElementById('aaBookOverlay').classList.toggle('hud-hidden', AA_BOOK.hudHidden);
+    }
+
+    function aaSwitchToNoteTextBook() {
+      if (!AA_BOOK.note) return;
+      AA_BOOK.isDriveIframe = false;
+      const txt = (AA_BOOK.note.content && AA_BOOK.note.content.trim().length > 10)
+        ? AA_BOOK.note.content.trim()
+        : (AA_BOOK.note.summary || AA_BOOK.note.chapter || '');
+      AA_BOOK.images = renderTextToBookPages(txt, AA_BOOK.note.chapter, (AA_BOOK.note.cls || '') + ' | ' + (AA_BOOK.note.subject || ''));
+      AA_BOOK.pageIdx = 0;
+      document.getElementById('abTextFallbackBtn').style.display = 'none';
+      setAaBookMode('flip');
+    }
+
+    async function openAaBook(opts) {
+      const ov = document.getElementById('aaBookOverlay');
+      ov.classList.add('open');
+      ov.classList.remove('hud-hidden');
+      AA_BOOK.hudHidden = false;
+      AA_BOOK.zoom = 1.0;
+      AA_BOOK.pageIdx = 0;
+      AA_BOOK.images = [];
+      AA_BOOK.isDriveIframe = false;
+      AA_BOOK.note = opts.note || null;
+      document.getElementById('abZoomLbl').textContent = '100%';
+      document.getElementById('abTitle').textContent = opts.title || 'বই';
+      document.getElementById('abSub').textContent = opts.meta || 'আজহার একাডেমি';
+      setAaPaper(AA_BOOK.paper);
+
+      const dBtn = document.getElementById('abDriveBtn');
+      const pdfUrl = opts.pdfUrl || (opts.note && opts.note.pdfUrl) || '';
+      if (pdfUrl) { dBtn.style.display = 'inline-flex'; dBtn.href = pdfUrl; }
+      else { dBtn.style.display = 'none'; }
+      document.getElementById('abTextFallbackBtn').style.display = 'none';
+      document.getElementById('abIframeWrap').innerHTML = '';
+      document.getElementById('abIframeWrap').classList.remove('active');
+
+      try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+
+      // If PDF exists, try PDF.js -> real page-flip images first
+      if (pdfUrl && window.pdfjsLib) {
+        showAaLoader(true, 'PDF বই লোড হচ্ছে...', 'পাতা উল্টানোর ইঞ্জিন প্রস্তুত করা হচ্ছে');
+        try {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const r = await postAPI({ action: 'get_pdf_base64', pdfUrl: pdfUrl });
+          if (!r || !r.ok || !r.base64) throw new Error((r && r.error) || 'PDF proxy unavailable');
+          const bin = atob(r.base64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          const pdfDoc = await window.pdfjsLib.getDocument({ data: arr }).promise;
+          const total = Math.min(pdfDoc.numPages, 40);
+          const imgs = [];
+          for (let p = 1; p <= total; p++) {
+            document.getElementById('abLoaderText').textContent = `পাতা রেন্ডার হচ্ছে ${p} / ${total}...`;
+            const page = await pdfDoc.getPage(p);
+            const vp = page.getViewport({ scale: 1.5 });
+            const c = document.createElement('canvas');
+            c.width = vp.width; c.height = vp.height;
+            await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            imgs.push(c.toDataURL('image/jpeg', 0.86));
+          }
+          AA_BOOK.images = imgs;
+          showAaLoader(false);
+          setAaBookMode('flip');
+          return;
+        } catch (err) {
+          console.warn('PDF base64 proxy unavailable, using smart fallback:', err);
+          // Fallback 1: Full-screen Drive Preview iframe for Drive PDFs
+          const m = String(pdfUrl).match(/\/d\/([a-zA-Z0-9_-]{15,})|[?&]id=([a-zA-Z0-9_-]{15,})/);
+          const dId = m ? (m[1] || m[2] || '') : '';
+          showAaLoader(false);
+          if (dId) {
+            AA_BOOK.isDriveIframe = true;
+            const ifW = document.getElementById('abIframeWrap');
+            ifW.innerHTML = `<iframe src="https://drive.google.com/file/d/${dId}/preview" allow="autoplay; fullscreen"></iframe>`;
+            document.getElementById('abPageLbl').textContent = 'PDF Book';
+            if (AA_BOOK.note && (AA_BOOK.note.content || AA_BOOK.note.summary)) {
+              document.getElementById('abTextFallbackBtn').style.display = 'inline-flex';
+            }
+            setAaBookMode('scroll');
+            return;
+          }
+        }
+      }
+
+      // Text Note -> crisp paginated A4 canvas pages -> REAL StPageFlip curl!
+      const txt = (opts.note && opts.note.content && opts.note.content.trim().length > 10)
+        ? opts.note.content.trim()
+        : ((opts.note && opts.note.summary) || opts.title || '');
+      AA_BOOK.images = renderTextToBookPages(txt, opts.title, opts.meta);
+      showAaLoader(false);
+      setAaBookMode('flip');
+    }
+
+    function closeAaBook() {
+      destroyAaFlip();
+      document.getElementById('aaBookOverlay').classList.remove('open');
+      document.getElementById('abIframeWrap').innerHTML = '';
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
+    }
+
+    // Rewire all entry points to the real full-screen StPageFlip book engine
+    openPdfAsBook = function(noteId) {
+      const n = STATE.notes.find(x => x.id === noteId);
+      if (!n) return;
+      openAaBook({ note: n, title: n.chapter, meta: (n.cls || '') + ' | ' + (n.subject || ''), pdfUrl: n.pdfUrl });
+    };
+    openCurrentPdfFullScreen = function() {
+      const n = STATE.readerNote;
+      if (!n) return;
+      openAaBook({ note: n, title: n.chapter, meta: (n.cls || '') + ' | ' + (n.subject || ''), pdfUrl: n.pdfUrl });
+    };
+    openExternalPdfAsBook = function(title, meta, pdfUrl) {
+      openAaBook({ note: null, title: title, meta: meta, pdfUrl: pdfUrl });
+    };
+    toggleReaderFullscreen = function() {
+      const n = STATE.readerNote;
+      if (!n) return;
+      openAaBook({ note: n, title: n.chapter, meta: (n.cls || '') + ' | ' + (n.subject || ''), pdfUrl: n.pdfUrl });
+    };
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('aaBookOverlay').classList.contains('open') && AA_BOOK.mode === 'flip' && !AA_BOOK.isDriveIframe) {
+        initAaFlipbook();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      const ov = document.getElementById('aaBookOverlay');
+      if (!ov || !ov.classList.contains('open')) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); aaBookNext(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); aaBookPrev(); }
+      else if (e.key === 'Escape') { closeAaBook(); }
+    });
+// AA_REAL_BOOK_JS_END
+  
+// AA_BOOK_IN_HAND_JS_START
+    let AA_SOUND_ON = localStorage.getItem('aa_book_sound') !== 'off';
+    let _aaAudioCtx = null;
+    let _aaHintTimer = null;
+
+    function syncAaSoundBtn() {
+      const b = document.getElementById('abSoundBtn');
+      if (b) {
+        b.textContent = AA_SOUND_ON ? '🔊 শব্দ' : '🔇 মিউট';
+        b.classList.toggle('active', AA_SOUND_ON);
+      }
+    }
+    function toggleAaFlipSound() {
+      AA_SOUND_ON = !AA_SOUND_ON;
+      localStorage.setItem('aa_book_sound', AA_SOUND_ON ? 'on' : 'off');
+      syncAaSoundBtn();
+      if (AA_SOUND_ON) playPaperFlipSound();
+    }
+    function playPaperFlipSound() {
+      if (!AA_SOUND_ON) return;
+      try {
+        if (!_aaAudioCtx) _aaAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (_aaAudioCtx.state === 'suspended') _aaAudioCtx.resume();
+        const dur = 0.11;
+        const len = Math.floor(_aaAudioCtx.sampleRate * dur);
+        const buf = _aaAudioCtx.createBuffer(1, len, _aaAudioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.sin((i / len) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env * 0.22;
+        }
+        const src = _aaAudioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = _aaAudioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600, _aaAudioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(620, _aaAudioCtx.currentTime + dur);
+        filter.Q.value = 1.2;
+        const gain = _aaAudioCtx.createGain();
+        gain.gain.setValueAtTime(0.35, _aaAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, _aaAudioCtx.currentTime + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(_aaAudioCtx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    function flashCornerHint() {
+      const h = document.getElementById('abCornerHint');
+      if (!h) return;
+      h.classList.add('show');
+      clearTimeout(_aaHintTimer);
+      _aaHintTimer = setTimeout(() => h.classList.remove('show'), 3600);
+    }
+
+    // Hook openAaBook & flip updates for realistic book-in-hand feedback
+    const _origOpenAaBookForBih = openAaBook;
+    openAaBook = async function(opts) {
+      syncAaSoundBtn();
+      await _origOpenAaBookForBih(opts);
+      if (!AA_BOOK.isDriveIframe) flashCornerHint();
+    };
+    const _origUpdateAaPageForBih = updateAaPageUI;
+    let _prevAaPageIdx = -1;
+    updateAaPageUI = function(idx0) {
+      if (_prevAaPageIdx !== -1 && idx0 !== _prevAaPageIdx) playPaperFlipSound();
+      _prevAaPageIdx = idx0;
+      _origUpdateAaPageForBih(idx0);
+    };
+    syncAaSoundBtn();
+// AA_BOOK_IN_HAND_JS_END
+  
+// AA_V43_FLASHCARD_JS_START
+    const AA_FC = {
+      deck: [],
+      idx: 0,
+      flipped: false,
+      mastered: JSON.parse(localStorage.getItem('aa_fc_mastered') || '[]')
+    };
+
+    const SVG_CAL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+    const SVG_CARDS = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="13" height="16" rx="2"/><path d="M9 4V2h11a2 2 0 0 1 2 2v14h-2"/></svg>';
+
+    function trackDailyStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      const last = localStorage.getItem('aa_streak_last') || '';
+      let count = parseInt(localStorage.getItem('aa_streak_days') || '0', 10) || 0;
+      if (last !== today) {
+        const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        count = (last === yest) ? (count + 1) : 1;
+        localStorage.setItem('aa_streak_last', today);
+        localStorage.setItem('aa_streak_days', String(count));
+      }
+      return count;
+    }
+
+    function getExamCountdownInfo() {
+      const savedDate = localStorage.getItem('aa_exam_date') || '2027-03-03';
+      const savedName = localStorage.getItem('aa_exam_name') || 'WBCHSE সেমিস্টার ২ পরীক্ষা';
+      const diffMs = new Date(savedDate + 'T09:00:00').getTime() - Date.now();
+      const days = Math.max(0, Math.ceil(diffMs / 86400000));
+      return { date: savedDate, name: savedName, days };
+    }
+
+    function editExamCountdown() {
+      const cur = getExamCountdownInfo();
+      const newDate = prompt('আপনার আগামী পরীক্ষার তারিখ লিখুন (YYYY-MM-DD):', cur.date);
+      if (newDate && /^\d{4}-\d{2}-\d{2}$/.test(newDate.trim())) {
+        localStorage.setItem('aa_exam_date', newDate.trim());
+        const newName = prompt('পরীক্ষার নাম (যেমন: মাধ্যমিক / সেমিস্টার ২):', cur.name);
+        if (newName && newName.trim()) localStorage.setItem('aa_exam_name', newName.trim());
+        renderExamCountdownWidget();
+        showToast('পরীক্ষার কাউন্টডাউন আপডেট হয়েছে');
+      }
+    }
+
+    function renderExamCountdownWidget() {
+      const hero = document.querySelector('.hero-card');
+      if (!hero) return;
+      let el = document.getElementById('aaCountdownCard');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'aaCountdownCard';
+        el.className = 'aa-exam-card';
+        hero.insertAdjacentElement('afterend', el);
+      }
+      const info = getExamCountdownInfo();
+      const streak = trackDailyStreak();
+      el.innerHTML = `
+        <div class="aa-exam-left tap" onclick="editExamCountdown()" title="তারিখ বদলাতে ট্যাপ করুন">
+          <div class="aa-exam-ico">${SVG_CAL}</div>
+          <div style="min-width:0;">
+            <div class="aa-exam-title">${esc(info.name)}</div>
+            <div class="aa-exam-sub">স্টাডি স্ট্রিক: ${streak} দিন | তারিখ বদলাতে ট্যাপ করুন</div>
+          </div>
+        </div>
+        <div class="aa-exam-right">
+          <div class="aa-days-badge">
+            <div class="aa-days-num">${info.days}</div>
+            <div class="aa-days-lbl">দিন বাকি</div>
+          </div>
+          <button class="mini-btn dark tap" onclick="openFlashcards('ALL')" title="ফ্ল্যাশকার্ড রিভিশন">${SVG_CARDS} কুইজ</button>
+        </div>`;
+    }
+
+    function injectSubjectFlashcardBar() {
+      const nWrap = document.getElementById('subjectNotesList');
+      if (!nWrap || !STATE.activeSubject) return;
+      let bar = document.getElementById('aaSubjFcBar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'aaSubjFcBar';
+        bar.className = 'aa-fc-trigger-bar';
+        nWrap.insertAdjacentElement('beforebegin', bar);
+      }
+      const subNotes = STATE.notes.filter(n => (n.cls || '').toLowerCase() === (STATE.activeClass || '').toLowerCase() && n.subject === STATE.activeSubject);
+      const masteredCount = subNotes.filter(n => AA_FC.mastered.includes(n.id)).length;
+      bar.style.display = subNotes.length ? 'flex' : 'none';
+      bar.innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:700;">অ্যাক্টিভ রিকল ফ্ল্যাশকার্ড</div>
+          <div style="font-size:11px;color:#CBD5E1;">আয়ত্ত হয়েছে ${masteredCount} / ${subNotes.length} টি প্রশ্ন</div>
+        </div>
+        <button class="aa-fc-trigger-btn tap" onclick="openFlashcards('${esc(STATE.activeSubject)}')">${SVG_CARDS} রিভিশন শুরু</button>`;
+    }
+
+    function openFlashcards(subjFilter) {
+      let pool = STATE.notes || [];
+      if (subjFilter && subjFilter !== 'ALL') {
+        pool = pool.filter(n => (n.cls || '').toLowerCase() === (STATE.activeClass || '').toLowerCase() && n.subject === subjFilter);
+      }
+      if (!pool.length) return showToast('এই বিষয়ে এখনো কোনো ফ্ল্যাশকার্ড নেই');
+      // Prioritize unmastered cards first
+      AA_FC.deck = [...pool.filter(n => !AA_FC.mastered.includes(n.id)), ...pool.filter(n => AA_FC.mastered.includes(n.id))];
+      AA_FC.idx = 0;
+      AA_FC.flipped = false;
+      document.getElementById('aaFcDeckTitle').textContent = (subjFilter && subjFilter !== 'ALL') ? (subjFilter + ' ফ্ল্যাশকার্ড') : 'সমস্ত বিষয় ফ্ল্যাশকার্ড রিভিশন';
+      document.getElementById('aaFlashcardModal').classList.add('open');
+      renderActiveFlashcard();
+    }
+
+    function closeFlashcards() {
+      document.getElementById('aaFlashcardModal').classList.remove('open');
+      injectSubjectFlashcardBar();
+    }
+
+    function renderActiveFlashcard() {
+      const card = AA_FC.deck[AA_FC.idx];
+      if (!card) return;
+      AA_FC.flipped = false;
+      document.getElementById('aaFcCard').classList.remove('flipped');
+      document.getElementById('aaFcSubjBadge').textContent = card.subject || 'আজহার একাডেমি';
+      document.getElementById('aaFcCountBadge').textContent = (AA_FC.idx + 1) + ' / ' + AA_FC.deck.length;
+      document.getElementById('aaFcQuestion').textContent = card.chapter || '';
+      const ans = (card.summary && card.summary.trim().length > 10)
+        ? card.summary.trim()
+        : ((card.content || '').trim().slice(0, 420) || 'পূর্ণাঙ্গ উত্তর পড়তে উপরের বাটনে ট্যাপ করুন।');
+      document.getElementById('aaFcAnswer').textContent = ans;
+      const pct = Math.round(((AA_FC.idx + 1) / AA_FC.deck.length) * 100);
+      document.getElementById('aaFcProgFill').style.width = pct + '%';
+      const deckMastered = AA_FC.deck.filter(n => AA_FC.mastered.includes(n.id)).length;
+      document.getElementById('aaFcMasteryStat').textContent = 'আয়ত্ত হয়েছে: ' + deckMastered + ' / ' + AA_FC.deck.length;
+    }
+
+    function flipFlashcard() {
+      AA_FC.flipped = !AA_FC.flipped;
+      document.getElementById('aaFcCard').classList.toggle('flipped', AA_FC.flipped);
+    }
+
+    function rateFlashcard(isKnown) {
+      const card = AA_FC.deck[AA_FC.idx];
+      if (!card) return;
+      if (isKnown) {
+        if (!AA_FC.mastered.includes(card.id)) AA_FC.mastered.push(card.id);
+        showToast('চমৎকার! কার্ডটি আয়ত্ত হিসেবে সেভ হয়েছে');
+      } else {
+        AA_FC.mastered = AA_FC.mastered.filter(id => id !== card.id);
+        showToast('রিভিশন লিস্টে রাখা হলো');
+      }
+      localStorage.setItem('aa_fc_mastered', JSON.stringify(AA_FC.mastered));
+      trackDailyStreak();
+      nextFlashcard();
+    }
+
+    function nextFlashcard() {
+      if (!AA_FC.deck.length) return;
+      AA_FC.idx = (AA_FC.idx + 1) % AA_FC.deck.length;
+      renderActiveFlashcard();
+    }
+
+    function openFlashcardFullNote() {
+      const card = AA_FC.deck[AA_FC.idx];
+      if (!card) return;
+      closeFlashcards();
+      if (card.pdfUrl) openPdfAsBook(card.id);
+      else openReader(card.id);
+    }
+
+    // Hook into renderSubjectDetail & init
+    const _origRenderSubjectDetailV43 = renderSubjectDetail;
+    renderSubjectDetail = function() {
+      _origRenderSubjectDetailV43();
+      injectSubjectFlashcardBar();
+    };
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(renderExamCountdownWidget, 250);
+    });
+    setTimeout(renderExamCountdownWidget, 400);
+// AA_V43_FLASHCARD_JS_END
+  
+// AA_SMART_AI_JS_START
+    function quickAskAI(text) {
+      const inp = document.getElementById('aiQueryInput');
+      if (inp) inp.value = text;
+      askStudentAI();
+    }
+
+    function detectSubjectFromQuery(q) {
+      const s = String(q || '').toLowerCase();
+      const map = [
+        { subj: 'Bengali', keys: ['বাংলা', 'বাংলার', 'বঙলা', 'bengali', 'bangla', 'সাহিত্য', 'গল্প', 'কবিতা', 'নাটক', 'ভাষা'] },
+        { subj: 'Geography', keys: ['ভূগোল', 'ভুগোল', 'ভূগোলের', 'geography', 'geo', 'সমস্থিতি', 'পাতে', 'আগ্নেয়', 'ভূমিকম্প', 'বায়ুমণ্ডল', 'জলবায়ু'] },
+        { subj: 'English', keys: ['ইংরেজি', 'ইংরিজি', 'ইংলিশ', 'english', 'eng', 'garden party', 'jimmy', 'bacon', 'poem', 'prose', 'rapid reader'] },
+        { subj: 'History', keys: ['ইতিহাস', 'ইতিহাসের', 'history', 'hist', 'মুঘল', 'সুলতানি', 'রেনেসাঁ', 'সামন্ততন্ত্র'] },
+        { subj: 'Political Science', keys: ['রাষ্ট্রবিজ্ঞান', 'পলিটিক্যাল', 'political', 'pol science', 'সংবিধান', 'অধিকার', 'গণতন্ত্র', 'নাগরিক'] },
+        { subj: 'Philosophy', keys: ['দর্শন', 'দর্শনের', 'philosophy', 'phil', 'ন্যায়', 'বৌদ্ধ', 'চার্বাক', 'যুক্তি'] },
+        { subj: 'Nutrition', keys: ['পুষ্টি', 'পুষ্টিবিজ্ঞান', 'নিউট্রিশন', 'nutrition', 'nutn', 'ভিটামিন', 'প্রোটিন', 'ক্যালোরি', 'খাদ্য'] }
+      ];
+      for (const item of map) {
+        if (item.keys.some(k => s.includes(k))) return item.subj;
+      }
+      return '';
+    }
+
+    function detectUnitFromQuery(q) {
+      const s = String(q || '').toLowerCase();
+      if (/ইউনিট\s*১|প্রথম\s*ইউনিট|unit\s*1|u1|অধ্যায়\s*১|প্রথম\s*অধ্যায়/.test(s)) return '1';
+      if (/ইউনিট\s*২|দ্বিতীয়\s*ইউনিট|unit\s*2|u2|অধ্যায়\s*২|দ্বিতীয়\s*অধ্যায়/.test(s)) return '2';
+      if (/ইউনিট\s*৩|তৃতীয়\s*ইউনিট|unit\s*3|u3|অধ্যায়\s*৩|তৃতীয়\s*অধ্যায়/.test(s)) return '3';
+      if (/ইউনিট\s*৪|চতুর্থ\s*ইউনিট|unit\s*4|u4|অধ্যায়\s*৪|চতুর্থ\s*অধ্যায়/.test(s)) return '4';
+      return '';
+    }
+
+    function buildSmartLocalAIReplyHtml(q) {
+      const raw = String(q || '').trim();
+      const ql = raw.toLowerCase();
+      const notes = STATE.notes || [];
+
+      // 1. Conversational / complaint / greeting / status handling
+      if (/ভালো করে কাজ|কাজ করছ না|কেন কাজ|খারাপ|জঘন্য|একই উত্তর/.test(ql)) {
+        return `দুঃখিত! আগে লাইভ AI চাবি সেট না থাকায় সাধারণ উত্তর আসছিল। এখন আমি সরাসরি আজহার একাডেমির <b>${notes.length}টি লাইভ নোটস</b> খুঁজে উত্তর দিতে পারি। তুমি যেকোনো বিষয়ের নাম ও অধ্যায় লেখো (যেমন: <b>"বাংলার প্রথম ইউনিট"</b> বা <b>"সমস্থিতি কী"</b>), আমি সরাসরি নোট ও উত্তর বের করে দেব।`;
+      }
+      if (/^(হ্যালো|হাই|hello|hi|নমস্কার|আসসালামু|সালাম)\b/i.test(ql)) {
+        return `হ্যালো! আমি আজহার একাডেমির স্মার্ট স্টাডি হেল্পার। আমাদের লাইব্রেরিতে এখন <b>${notes.length}টি অধ্যায়ের নোটস</b> আছে। যেকোনো বিষয়, ইউনিট বা প্রশ্নের মূল শব্দ লিখে পাঠাও!`;
+      }
+      if (/কী কী নোট|কতগুলো নোট|সব বিষয়|তালিকা|syllabus|সিলেবাস/.test(ql)) {
+        const counts = {};
+        notes.forEach(n => { counts[n.subject] = (counts[n.subject] || 0) + 1; });
+        const listHtml = Object.keys(counts).map(s => `• <b>${esc(s)}</b>: ${counts[s]}টি নোটস`).join('<br>');
+        return `আমাদের লাইভ লাইব্রেরিতে এখন মোট <b>${notes.length}টি নোটস</b> আছে:<br><br>${listHtml}<br><br>যেকোনো বিষয়ের নাম লিখে পাঠাও (যেমন: "বাংলার প্রথম ইউনিট"), আমি সরাসরি সেই নোটগুলো খুলে দেব।`;
+      }
+
+      // 2. Smart Bengali + English Token & Subject/Unit RAG Scoring
+      const subj = detectSubjectFromQuery(ql);
+      const unit = detectUnitFromQuery(ql);
+      const stopWords = new Set(['আমার','নিয়ে','বড্ড','সমস্যা','প্রশ্ন','প্রশ্নগুলো','প্রশ্নের','উত্তর','একটু','বলো','দাও','কী','কি','কেন','কোন','এই','ওই','এবং','আর','জন্য','থেকে','করো','করে','আছে','হবে','please','help','notes','note','class','11','sem','2']);
+      const tokens = ql.replace(/[?।,!.()'"-]/g, ' ').split(/\s+/).filter(w => w.length >= 2 && !stopWords.has(w));
+
+      const scored = notes.map(n => {
+        let score = 0;
+        const ch = (n.chapter || '').toLowerCase();
+        const su = (n.summary || '').toLowerCase();
+        const co = (n.content || '').toLowerCase();
+        const sb = (n.subject || '').toLowerCase();
+
+        if (subj && sb === subj.toLowerCase()) score += 18;
+        if (unit) {
+          const uRe = new RegExp('unit\\s*' + unit + '|u' + unit + '|ইউনিট\\s*' + unit + '|অধ্যায়\\s*' + unit, 'i');
+          if (uRe.test(n.chapter || '') || uRe.test(n.id || '')) score += 14;
+        }
+        tokens.forEach(t => {
+          if (ch.includes(t)) score += 6;
+          if (su.includes(t)) score += 4;
+          if (co.includes(t)) score += 2;
+        });
+        return { note: n, score };
+      }).filter(x => x.score >= 4).sort((a, b) => b.score - a.score);
+
+      if (scored.length) {
+        const top = scored.slice(0, 3);
+        const heading = subj
+          ? `<b>${esc(subj)}${unit ? ' (Unit ' + unit + ')' : ''}</b> বিষয়ের সবচেয়ে প্রাসঙ্গিক <b>${top.length}টি নোটস</b> খুঁজে পেয়েছি:`
+          : `তোমার প্রশ্নের সাথে মিল আছে এমন <b>${top.length}টি নোটস</b> খুঁজে পেয়েছি:`;
+
+        // Try to pull a direct answer snippet from the top note's full content
+        let snippetHtml = '';
+        const bestContent = (top[0].note.content || '').trim();
+        if (bestContent.length > 40) {
+          const lines = bestContent.split('\n').map(l => l.trim()).filter(Boolean);
+          let hitIdx = lines.findIndex(l => tokens.some(t => l.toLowerCase().includes(t)));
+          if (hitIdx < 0) hitIdx = 0;
+          const excerpt = lines.slice(hitIdx, hitIdx + 5).join('\n').slice(0, 340);
+          snippetHtml = `<div style="margin-top:7px;padding:8px 10px;border-radius:10px;background:#F1F5F9;font-size:11.8px;color:#1E293B;white-space:pre-wrap;">${esc(excerpt)}${excerpt.length >= 340 ? '...' : ''}</div>`;
+        }
+
+        const cardsHtml = top.map(({ note: n }) => `
+          <div class="ai-note-card">
+            <div class="ai-note-card-title">${esc(n.chapter)}</div>
+            <div class="ai-note-card-sum">${esc((n.summary || '').slice(0, 150))}</div>
+            <div class="ai-note-card-acts">
+              ${n.pdfUrl ? `<button class="ai-mini-act tap" onclick="openPdfAsBook('${esc(n.id)}')">ফুল-স্ক্রিন বইয়ে পড়ুন</button>` : ''}
+              <button class="ai-mini-act alt tap" onclick="openReader('${esc(n.id)}')">নোট খুলুন</button>
+              <button class="ai-mini-act alt tap" onclick="openFlashcards('${esc(n.subject)}')">ফ্ল্যাশকার্ড</button>
+            </div>
+          </div>`).join('');
+
+        return `${heading}${snippetHtml}<div class="ai-note-chip-list">${cardsHtml}</div>`;
+      }
+
+      return `<b>"${esc(raw)}"</b> নিয়ে সরাসরি কোনো নোট খুঁজে পাইনি। নিচের যেকোনো বিষয়ের নাম বা অধ্যায়ের মূল শব্দ লিখে চেষ্টা করো (যেমন: <b>বাংলা ইউনিট ১</b>, <b>সমস্থিতি</b>, <b>ইংরেজি</b>, <b>ইতিহাস</b>, <b>পুষ্টিবিজ্ঞান</b>), অথবা সরাসরি <b>পড়াশোনা</b> ট্যাব থেকে বিষয় বেছে নাও।`;
+    }
+
+    askStudentAI = async function() {
+      const inp = document.getElementById('aiQueryInput');
+      const q = (inp ? inp.value : '').trim();
+      if (!q) return;
+      const box = document.getElementById('studentAiChat');
+      box.innerHTML += `<div class="bubble user">${esc(q)}</div>`;
+      inp.value = '';
+      const typingId = 'aiTyping_' + Date.now();
+      box.innerHTML += `<div class="bubble ai" id="${typingId}" style="opacity:.75;">খুঁজছি ও উত্তর তৈরি করছি...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const r = await postAPI({ action: 'student_ai_ask', question: q, cls: STATE.activeClass });
+        const rawAns = (r && r.ok && r.answer) ? String(r.answer).trim() : '';
+        // Ignore generic canned backend fallback when GEMINI_API_KEY is unset
+        const isGeneric = !rawAns || rawAns.includes('পড়াশোনা ট্যাবে ক্লাস ও সাবজেক্ট বেছে নিয়ে') || rawAns.includes('GEMINI_API_KEY');
+        const tEl = document.getElementById(typingId);
+        if (!isGeneric) {
+          if (tEl) { tEl.style.opacity = '1'; tEl.innerHTML = esc(rawAns).replace(/\n/g, '<br>'); }
+        } else {
+          if (tEl) { tEl.style.opacity = '1'; tEl.innerHTML = buildSmartLocalAIReplyHtml(q); }
+        }
+      } catch (e) {
+        const tEl = document.getElementById(typingId);
+        if (tEl) { tEl.style.opacity = '1'; tEl.innerHTML = buildSmartLocalAIReplyHtml(q); }
+      }
+      box.scrollTop = box.scrollHeight;
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const inp = document.getElementById('aiQueryInput');
+      if (inp) {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); askStudentAI(); }
+        });
+      }
+    });
+// AA_SMART_AI_JS_END
+  
+// AA_V50_PILLARS_JS_START
+    const DEFAULT_SYLLABUS_V5 = [
+      { id:'SYL-11-GEO-1', cls:'Class 11', subject:'Geography', unit:'Unit 1', title:'সমস্থিতি ও ভূ-গাঠনিক প্রক্রিয়া (Isostasy & Tectonics)', marks:'10 Marks (FM 2+3+5)', brief:'এই অধ্যায়ে এইরি ও প্রাটের সমস্থিতি মতবাদ, পাত সংস্থান তত্ত্ব ও অভিকর্ষীয় বিচ্যুতি সবচেয়ে গুরুত্বপূর্ণ। ছবি ও পার্থক্য ছকসহ পড়লে পূর্ণ নম্বর পাওয়া যায়।', topics:'এইরি বনাম প্রাট; শিকড় তত্ত্ব; প্রতিবিধান তল; অভিকর্ষীয় বিচ্যুতি', priority:'High' },
+      { id:'SYL-11-GEO-2', cls:'Class 11', subject:'Geography', unit:'Unit 2', title:'বহির্জাত প্রক্রিয়া ও সৃষ্ট ভূমিরূপ (Weathering & Landforms)', marks:'10 Marks (FM 2+3+5)', brief:'যান্ত্রিক ও রাসায়নিক আবহবিকার, পুঞ্জিত ক্ষয় এবং নদী-বায়ু-হিমবাহের ভূমিরূপ থেকে প্রতি বছরই ৩ ও ৫ নম্বরের প্রশ্ন আসে।', topics:'আবহবিকার; পুঞ্জিত ক্ষয়; নদী ও হিমবাহের ক্ষয়জাত ভূমিরূপ', priority:'High' },
+      { id:'SYL-11-GEO-3', cls:'Class 11', subject:'Geography', unit:'Unit 3', title:'বায়ুমণ্ডল, জলবায়ু ও বারিমণ্ডল', marks:'12 Marks (FM 2+3+5)', brief:'তাপের সমতা, বায়ুচাপ বলয়, মৌসুমি বায়ু এবং সমুদ্রস্রোতের প্রভাব খুব ভালো করে চিত্রসহ অভ্যাস করতে হবে।', topics:'বিশ্ব উষ্ণায়ন; বায়ুপ্রবাহ; জেট স্ট্রিম; সমুদ্রস্রোত', priority:'High' },
+      { id:'SYL-11-GEO-4', cls:'Class 11', subject:'Geography', unit:'Unit 4', title:'অর্থনৈতিক ভূগোল ও ব্যবহারিক ভূগোল', marks:'8 Marks (FM 2+3)', brief:'সম্পদ সংরক্ষণ, বনজ ও মৎস্য সম্পদ এবং স্কেল ও মানচিত্র অভিক্ষেপের মূল ধারণা তৈরি রাখতে হবে।', topics:'সম্পদ শ্রেণীবিভাগ; অরণ্য সংরক্ষণ; স্কেল ও প্রজেকশন', priority:'Medium' },
+      { id:'SYL-11-BNG-1', cls:'Class 11', subject:'Bengali', unit:'Unit 1', title:'গল্প ও প্রবন্ধ (সাহিত্যচর্চা সেমিস্টার ২)', marks:'12 Marks (FM 2+3+5)', brief:'প্রতিটি গল্প ও প্রবন্ধের মূল ভাব, চরিত্র বিশ্লেষণ ও লাইন তুলে ব্যাখ্যা (প্রসঙ্গ ও তাৎপর্য) খুব ভালো করে পড়তে হবে।', topics:'গল্পের মূল ভাব; চরিত্র চিত্রণ; প্রসঙ্গসহ ব্যাখ্যা', priority:'High' },
+      { id:'SYL-11-BNG-2', cls:'Class 11', subject:'Bengali', unit:'Unit 2', title:'কবিতা ও আন্তর্জাতিক কবিতা/ভারতীয় গল্প', marks:'12 Marks (FM 2+3+5)', brief:'কবিতার নামকরণের সার্থকতা, রূপক-প্রতীক এবং কবির সমাজচেতনা থেকে ৫ নম্বরের বড়ো প্রশ্ন আসে।', topics:'নামকরণের সার্থকতা; কাব্যসৌন্দর্য; মূল বক্তব্য', priority:'High' },
+      { id:'SYL-11-BNG-3', cls:'Class 11', subject:'Bengali', unit:'Unit 3', title:'বাঙালির ভাষা ও সংস্কৃতি এবং প্রবন্ধ রচনা', marks:'16 Marks (FM 2+5+8)', brief:'বাংলা সাহিত্যের ইতিহাস, লোকসংস্কৃতি এবং মানসম্মত প্রবন্ধ রচনার কাঠামো মুখস্থ রাখলে সহজে বেশি নম্বর ওঠে।', topics:'বাংলা ভাষার উদ্ভব; লোকসংস্কৃতি; প্রবন্ধ রচনা', priority:'High' },
+      { id:'SYL-11-ENG-1', cls:'Class 11', subject:'English', unit:'Unit 1', title:'Prose (The Garden Party, Jimmy Valentine, Of Studies, Nobel Lecture, The Fly)', marks:'16 Marks (FM 2+6)', brief:'প্রতিটি গদ্যের থিম, চরিত্রের পরিবর্তন ও উদ্ধৃতিভিত্তিক প্রশ্নোত্তর সহজ ও নির্ভুল ইংরেজিতে অভ্যাস করতে হবে।', topics:'The Garden Party; Jimmy Valentine; Of Studies; Nobel Lecture', priority:'High' },
+      { id:'SYL-11-ENG-2', cls:'Class 11', subject:'English', unit:'Unit 2', title:'Verse & Rapid Reader (My Last Duchess, Still I Rise, Folk-Tales, At School, Parrot\'s Tale)', marks:'16 Marks (FM 2+6)', brief:'কবিতার কেন্দ্রীয় ভাব, কাব্যিক অলংকার এবং র‍্যাপিড রিডারের গল্পের সারমর্ম ও ব্যঙ্গাত্মক দিক ভালো করে পড়তে হবে।', topics:'My Last Duchess; Still I Rise; The Parrot\'s Tale; At School', priority:'High' },
+      { id:'SYL-11-HIS-1', cls:'Class 11', subject:'History', unit:'Unit 1-4', title:'ইতিহাস সেমিস্টার ২ (সাম্রাজ্য, ধর্ম, সংস্কৃতি ও সামন্ততন্ত্র)', marks:'40 Marks (FM 2+3+5+8)', brief:'প্রতিটি যুগের রাজনৈতিক, অর্থনৈতিক ও সাংস্কৃতিক পরিবর্তনের কারণ ও ফলাফল পয়েন্ট করে সাল-তারিখসহ মনে রাখতে হবে।', topics:'রোমান ও গুপ্ত সাম্রাজ্য; সামন্ততন্ত্র; রেনেসাঁ ও সংস্কার আন্দোলন', priority:'High' },
+      { id:'SYL-11-POL-1', cls:'Class 11', subject:'Political Science', unit:'Unit 1-4', title:'রাষ্ট্রবিজ্ঞান সেমিস্টার ২ (সংবিধান, মৌলিক অধিকার, শাসনবিভাগ ও বিচারবিভাগ)', marks:'40 Marks (FM 2+3+5+8)', brief:'ভারতীয় সংবিধানের ধারা, মৌলিক অধিকার ও কর্তব্য, সংসদ ও বিচারবিভাগের ক্ষমতা স্পষ্ট পয়েন্টে পড়তে হবে।', topics:'মৌলিক অধিকার; নির্দেশমূলক নীতি; আইনসভা ও বিচারবিভাগ', priority:'High' },
+      { id:'SYL-11-PHI-1', cls:'Class 11', subject:'Philosophy', unit:'Unit 1-4', title:'দর্শন সেমিস্টার ২ (ভারতীয় ও পাশ্চাত্য দর্শন এবং যুক্তিবিজ্ঞান)', marks:'40 Marks (FM 2+3+5+8)', brief:'চার্বাক, বৌদ্ধ ও ন্যায় দর্শনের মূল তত্ত্ব এবং যুক্তিবিজ্ঞানের বচন ও অনুমানের নিয়ম অনুশীলন করতে হবে।', topics:'চার্বাক ও বৌদ্ধ দর্শন; ন্যায় তত্ত্ব; বচন ও আবর্তন-বিবর্তন', priority:'High' },
+      { id:'SYL-11-NUT-1', cls:'Class 11', subject:'Nutrition', unit:'Unit 1-2', title:'পুষ্টিবিজ্ঞান ইউনিট ১ ও ২ (উপাদান, পরিপাক, শোষণ ও বিপাক)', marks:'20 Marks (FM 2+3+5)', brief:'কার্বোহাইড্রেট, প্রোটিন, ফ্যাট, ভিটামিন ও খনিজ লবণের উৎস, অভাবজনিত রোগ এবং পরিপাক উৎসেচকের তালিকা মুখস্থ করতে হবে।', topics:'পরিপাক উৎসেচক; ভিটামিনের অভাবজনিত রোগ; বিএমআর (BMR)', priority:'High' },
+      { id:'SYL-11-NUT-2', cls:'Class 11', subject:'Nutrition', unit:'Unit 3-4', title:'পুষ্টিবিজ্ঞান ইউনিট ৩ ও ৪ (সুসম খাদ্য, পথ্য ও জনস্বাস্থ্য পুষ্টি)', marks:'20 Marks (FM 2+3+5)', brief:'বিভিন্ন বয়স ও অবস্থার সুসম খাদ্য তালিকা, অপুষ্টি প্রতিরোধ ও খাদ্য সংরক্ষণ পদ্ধতি থেকে বড়ো প্রশ্ন আসে।', topics:'সুসম খাদ্য; আইসিডিএস (ICDS); খাদ্য সংরক্ষণ ও ভেজাল', priority:'High' }
+    ];
+
+    const DEFAULT_SUGGESTIONS_V5 = [
+      { id:'SUG-11-GEO-01', cls:'Class 11', subject:'Geography', type:'Common Suggestion', title:'ভূগোল সেমিস্টার ২ ফাইনাল কমন সাজেশন (FM 2, 3 ও 5)', marks:'FM 2/3/5', year:'2027', pdfUrl:'https://drive.google.com/file/d/1IlhTK2FsE2TQm3PHFrPClohzMif46TJn/view?usp=drivesdk', summary:'সমস্থিতি (এইরি বনাম প্রাট), আবহবিকার, বায়ুচাপ বলয় ও সমুদ্রস্রোতের সর্বাধিক সম্ভাব্য বোর্ড পরীক্ষার প্রশ্নসেট।' },
+      { id:'SUG-11-BNG-01', cls:'Class 11', subject:'Bengali', type:'Common Suggestion', title:'বাংলা সেমিস্টার ২ বাছাই করা বড়ো ও সংক্ষিপ্ত প্রশ্ন সাজেশন', marks:'FM 2/3/5/8', year:'2027', pdfUrl:'', summary:'সাহিত্যচর্চার প্রতিটি গল্প, কবিতা ও বাঙালির ভাষা-সংস্কৃতি থেকে ১০০% পরীক্ষামুখী কমন প্রশ্ন ও প্রবন্ধ সাজেশন।' },
+      { id:'SUG-11-ENG-01', cls:'Class 11', subject:'English', type:'Common Suggestion', title:'English Semester 2 High-Yield Prose, Verse & Rapid Reader Suggestions', marks:'FM 2/6', year:'2027', pdfUrl:'', summary:'The Garden Party, Jimmy Valentine, My Last Duchess, Still I Rise ও The Parrot\'s Tale থেকে নির্বাচিত বড়ো প্রশ্ন।' },
+      { id:'SUG-11-HIS-01', cls:'Class 11', subject:'History', type:'Common Suggestion', title:'ইতিহাস সেমিস্টার ২ ফাইনাল সাজেশন ও ৮ নম্বরের বড়ো প্রশ্ন', marks:'FM 3/5/8', year:'2027', pdfUrl:'', summary:'সাম্রাজ্য, সামন্ততন্ত্র ও সাংস্কৃতিক রূপান্তরের সর্বাধিক কমন ৫ ও ৮ নম্বরের বিশ্লেষণমূলক প্রশ্ন।' },
+      { id:'SUG-11-POL-01', cls:'Class 11', subject:'Political Science', type:'Common Suggestion', title:'রাষ্ট্রবিজ্ঞান সেমিস্টার ২ সংবিধান ও শাসনব্যবস্থা কমন সাজেশন', marks:'FM 2/4/6', year:'2027', pdfUrl:'', summary:'মৌলিক অধিকার, সংসদীয় গণতন্ত্র ও বিচারবিভাগের স্বাধীনতা বিষয়ক নিশ্চিত কমন প্রশ্নোত্তর সাজেশন।' },
+      { id:'SUG-11-PHI-01', cls:'Class 11', subject:'Philosophy', type:'Common Suggestion', title:'দর্শন সেমিস্টার ২ তত্ত্ব ও যুক্তিবিজ্ঞান লাস্ট-মিনিট সাজেশন', marks:'FM 2/5/8', year:'2027', pdfUrl:'', summary:'চার্বাক, বৌদ্ধ, ন্যায় দর্শন এবং যুক্তিবিজ্ঞানের নির্ভুল অনুশীলন সাজেশন।' },
+      { id:'SUG-11-NUT-01', cls:'Class 11', subject:'Nutrition', type:'Common Suggestion', title:'পুষ্টিবিজ্ঞান (NUTN) সেমিস্টার ২ সম্পূর্ণ ৪ ইউনিট ১০০ প্রশ্নোত্তর সাজেশন', marks:'FM 2/3/5', year:'2027', pdfUrl:'https://drive.google.com/file/d/1vfrsgOaWREJeddBKxeQU2vGI32wvWArI/view?usp=drivesdk', summary:'পুষ্টিবিজ্ঞান ইউনিট ১ থেকে ৪ পর্যন্ত বাছাই করা ১০০টি পরীক্ষামুখী প্রশ্নোত্তর ও ডায়েট চার্ট সাজেশন।' }
+    ];
+
+    STATE.syllabusDone = JSON.parse(localStorage.getItem('aa_syl_done') || '[]');
+
+    function toggleSyllabusDone(id) {
+      if (STATE.syllabusDone.includes(id)) STATE.syllabusDone = STATE.syllabusDone.filter(x => x !== id);
+      else STATE.syllabusDone.push(id);
+      localStorage.setItem('aa_syl_done', JSON.stringify(STATE.syllabusDone));
+      renderSyllabusPanel();
+    }
+
+    function renderSyllabusPanel() {
+      const wrap = document.getElementById('subjectSyllabusList');
+      if (!wrap) return;
+      const subj = STATE.activeSubject || '';
+      const src = (STATE.syllabus && STATE.syllabus.length) ? STATE.syllabus : DEFAULT_SYLLABUS_V5;
+      const rows = src.filter(r => (!subj || (r.subject || r.Subject) === subj));
+      if (!rows.length) {
+        wrap.innerHTML = '<div class="card" style="text-align:center;padding:22px;color:var(--muted);">এই বিষয়ের সিলেবাস ব্রিফিং শীঘ্রই যুক্ত হবে।</div>';
+        return;
+      }
+      wrap.innerHTML = rows.map(r => {
+        const id = r.id || r.ID;
+        const unit = r.unit || r.Unit_No || 'Unit';
+        const title = r.title || r.Chapter_Title || '';
+        const marks = r.marks || r.Weightage_Marks || '';
+        const brief = r.brief || r.Briefing_BN || '';
+        const topics = String(r.topics || r.Key_Topics || '').split(';').map(x => x.trim()).filter(Boolean);
+        const isDone = STATE.syllabusDone.includes(id);
+        return `
+          <div class="syl-card">
+            <div class="syl-head">
+              <span class="badge b-blue">${esc(unit)}</span>
+              <span class="badge b-amber">${esc(marks)}</span>
+            </div>
+            <div class="syl-title">${esc(title)}</div>
+            <div class="syl-brief">${esc(brief)}</div>
+            <div class="syl-topics">${topics.map(t => `<span class="syl-chip">${esc(t)}</span>`).join('')}</div>
+            <button class="syl-check-btn tap ${isDone ? 'done' : ''}" onclick="toggleSyllabusDone('${esc(id)}')">${isDone ? 'সিলেবাস সম্পন্ন হয়েছে' : 'পড়া শেষ হলে টিক দিন'}</button>
+          </div>`;
+      }).join('');
+    }
+
+    function renderSuggestionsPanel() {
+      const wrap = document.getElementById('subjectSuggestionsList');
+      if (!wrap) return;
+      const subj = STATE.activeSubject || '';
+      const src = (STATE.suggestions && STATE.suggestions.length) ? STATE.suggestions : DEFAULT_SUGGESTIONS_V5;
+      const rows = src.filter(r => (!subj || (r.subject || r.Subject) === subj));
+      // Also attach any FM 5 / FM 8 high-priority notes from STATE.notes as quick suggestions
+      const bigNotes = (STATE.notes || []).filter(n => n.subject === subj && /FM\s*5|৫ নম্বর|FM\s*8|৮ নম্বর|সাজেশন/i.test(n.chapter));
+
+      let htmlOut = rows.map(r => {
+        const title = r.title || r.Title || '';
+        const type = r.type || r.Type || 'Common Suggestion';
+        const marks = r.marks || r.Marks_Focus || '';
+        const year = r.year || r.Year_Tag || '2027';
+        const sum = r.summary || r.Summary || '';
+        const pdf = r.pdfUrl || r.PDF_URL || '';
+        return `
+          <div class="sug-card">
+            <div class="sug-head">
+              <span class="badge b-amber">${esc(type)}</span>
+              <span class="badge b-teal">${esc(marks)} | ${esc(year)}</span>
+            </div>
+            <div class="sug-title">${esc(title)}</div>
+            <div class="sug-sum">${esc(sum)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${pdf ? `<button class="btn-primary tap" style="flex:1;" onclick="openExternalPdfAsBook('${esc(title)}','${esc(subj + ' | ' + year)}','${esc(pdf)}')">ফুল-স্ক্রিন সাজেশন বই</button>` : ''}
+              <button class="btn-outline tap" style="flex:1;" onclick="openFlashcards('${esc(subj)}')">ফ্ল্যাশকার্ড কুইজ</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (bigNotes.length) {
+        htmlOut += `<div style="font-size:12px;font-weight:700;color:var(--muted);margin:12px 2px 8px;">অধ্যায়ভিত্তিক বড়ো প্রশ্ন ও পরীক্ষার সাজেশন নোটস (${bigNotes.length}টি)</div>` +
+          bigNotes.map(n => `
+            <div class="sug-card">
+              <div class="sug-title">${esc(n.chapter)}</div>
+              <div class="sug-sum">${esc((n.summary || '').slice(0, 150))}</div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary tap" style="flex:1;" onclick="openPdfAsBook('${esc(n.id)}')">ফুল-স্ক্রিন বইয়ে পড়ুন</button>
+                <button class="btn-outline tap" onclick="openReader('${esc(n.id)}')">নোট পড়ুন</button>
+              </div>
+            </div>`).join('');
+      }
+      wrap.innerHTML = htmlOut || '<div class="card" style="text-align:center;padding:22px;color:var(--muted);">এই বিষয়ের সাজেশন শীঘ্রই যুক্ত হবে।</div>';
+    }
+
+    const _origSetStudySegV5 = setStudySegment;
+    setStudySegment = function(seg) {
+      STATE.studySeg = seg;
+      const map = [
+        ['notes', 'segNotesBtn', 'panel-notes'],
+        ['syllabus', 'segSyllabusBtn', 'panel-syllabus'],
+        ['books', 'segBooksBtn', 'panel-books'],
+        ['suggestions', 'segSuggestBtn', 'panel-suggestions'],
+        ['vault', 'segVaultBtn', 'panel-vault']
+      ];
+      map.forEach(([key, btnId, panId]) => {
+        const b = document.getElementById(btnId);
+        const p = document.getElementById(panId);
+        if (b) b.classList.toggle('active', seg === key);
+        if (p) p.style.display = (seg === key) ? 'block' : 'none';
+      });
+      if (seg === 'syllabus') renderSyllabusPanel();
+      if (seg === 'suggestions') renderSuggestionsPanel();
+      if (seg === 'vault' && typeof renderStudentVault === 'function') renderStudentVault();
+    };
+
+    const _origRenderSubjV5 = renderSubjectDetail;
+    renderSubjectDetail = function() {
+      _origRenderSubjV5();
+      renderSyllabusPanel();
+      renderSuggestionsPanel();
+    };
+
+    // Short crisp labels for 5-tab mobile bar
+    setTimeout(() => {
+      const nb = document.getElementById('segNotesBtn'); if (nb) nb.textContent = 'নোটস';
+      const bb = document.getElementById('segBooksBtn'); if (bb) bb.textContent = 'বই';
+      const vb = document.getElementById('segVaultBtn'); if (vb) vb.textContent = 'নোটবুক';
+    }, 350);
+// AA_V50_PILLARS_JS_END
   </script>
+<!-- AA_REAL_BOOK_OVERLAY_START -->
+<div id="aaBookOverlay" class="paper-white" aria-label="Full Screen Book Reader">
+  <div class="ab-hud-top" id="abHudTop">
+    <button class="ab-btn" onclick="closeAaBook()">◀ ফিরে যান</button>
+    <div class="ab-title-wrap">
+      <div class="ab-title" id="abTitle">বই</div>
+      <div class="ab-sub" id="abSub">আজহার একাডেমি</div>
+    </div>
+    <div class="ab-mode-grp" role="tablist" aria-label="Book Reading Mode">
+      <button class="ab-btn active" id="abModeFlip" onclick="setAaBookMode('flip')" title="Corner Curl Flipbook">Flip</button>
+      <button class="ab-btn" id="abModeSwipe" onclick="setAaBookMode('swipe')" title="Horizontal Page Swipe">Swipe</button>
+      <button class="ab-btn" id="abModeScroll" onclick="setAaBookMode('scroll')" title="Vertical Continuous Scroll">Scroll</button>
+    </div>
+    <button class="ab-btn danger" onclick="closeAaBook()" aria-label="Close">✕</button>
+  </div>
+
+  <div class="ab-stage" id="abStage" onclick="onAaStageTap(event)">
+    <div class="ab-flip-wrap" id="abFlipWrap">
+      <div class="ab-flip-host" id="abFlipHost"></div>
+    </div>
+    <div class="ab-swipe-wrap" id="abSwipeWrap" onscroll="onAaSwipeScroll()"></div>
+    <div class="ab-scroll-wrap" id="abScrollWrap" onscroll="onAaVertScroll()"></div>
+    <div class="ab-iframe-wrap" id="abIframeWrap"></div>
+  </div>
+
+  <div class="ab-loader" id="abLoader">
+    <div class="ab-spinner"></div>
+    <div id="abLoaderText" style="font-size:13.5px;font-weight:700;color:#F8FAFC;">বই প্রস্তুত হচ্ছে...</div>
+    <div id="abLoaderSub" style="font-size:11.5px;color:#94A3B8;">পাতাগুলো উচ্চ-রেজোলিউশনে রেন্ডার করা হচ্ছে</div>
+  </div>
+
+    <div class="ab-corner-hint" id="abCornerHint">কোণা টেনে বা সোয়াইপ করে পাতা উল্টান</div>
+  <div class="ab-hud-bot" id="abHudBot">
+    <div class="ab-bot-pill">
+      <button class="ab-btn" onclick="aaBookPrev()" aria-label="Previous Page">◀</button>
+      <input type="range" class="ab-slider" id="abPageSlider" min="1" max="1" value="1" oninput="aaBookGoTo(this.value)" />
+      <span class="ab-page-lbl" id="abPageLbl">1 / 1</span>
+      <button class="ab-btn" onclick="aaBookNext()" aria-label="Next Page">▶</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+      <button class="ab-dot active" id="abDotWhite" style="background:#FFFDF7;" onclick="setAaPaper('white')" title="সাদা"></button>
+      <button class="ab-dot" id="abDotSepia" style="background:#F4ECD8;" onclick="setAaPaper('sepia')" title="সেপিয়া"></button>
+      <button class="ab-dot" id="abDotNight" style="background:#111827;" onclick="setAaPaper('night')" title="নাইট"></button>
+      <button class="ab-btn" onclick="aaBookZoom(-0.2)">−</button>
+      <span id="abZoomLbl" style="font-size:11.5px;font-weight:700;min-width:42px;text-align:center;">100%</span>
+      <button class="ab-btn" onclick="aaBookZoom(0.2)">+</button>
+      <button class="ab-btn" id="abSoundBtn" onclick="toggleAaFlipSound()" title="Page Flip Sound">🔊 শব্দ</button>
+      <a class="ab-btn" id="abDriveBtn" href="#" target="_blank" rel="noopener" style="display:none;">Drive PDF</a>
+      <button class="ab-btn" id="abTextFallbackBtn" onclick="aaSwitchToNoteTextBook()" style="display:none;">নোট পড়ুন (Flip)</button>
+    </div>
+  </div>
+</div>
+<!-- AA_REAL_BOOK_OVERLAY_END -->
+<!-- AA_V43_FLASHCARD_MODAL_START -->
+<div id="aaFlashcardModal" onclick="if(event.target===this)closeFlashcards()">
+  <div class="aa-fc-shell">
+    <div class="aa-fc-head">
+      <div>
+        <div style="font-size:14.5px;font-weight:700;" id="aaFcDeckTitle">স্মার্ট ফ্ল্যাশকার্ড রিভিশন</div>
+        <div style="font-size:11px;color:#94A3B8;" id="aaFcDeckMeta">ট্যাপ করে উত্তর দেখুন</div>
+      </div>
+      <button class="ab-btn danger" onclick="closeFlashcards()" aria-label="Close">✕</button>
+    </div>
+    <div class="aa-fc-prog-track"><div class="aa-fc-prog-fill" id="aaFcProgFill"></div></div>
+    <div class="aa-fc-stage">
+      <div class="aa-fc-card" id="aaFcCard" onclick="flipFlashcard()">
+        <div class="aa-fc-face aa-fc-front">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge b-blue" id="aaFcSubjBadge">বিষয়</span>
+            <span class="badge b-slate" id="aaFcCountBadge">১ / ১০</span>
+          </div>
+          <div class="aa-fc-q" id="aaFcQuestion">প্রশ্ন লোড হচ্ছে...</div>
+          <div class="aa-fc-hint">উত্তর দেখতে কার্ডে ট্যাপ করুন</div>
+        </div>
+        <div class="aa-fc-face aa-fc-back">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="badge b-green">মূল উত্তর ও সারসংক্ষেপ</span>
+            <button class="mini-btn tap" onclick="event.stopPropagation();openFlashcardFullNote()">পূর্ণ নোট পড়ুন</button>
+          </div>
+          <div class="aa-fc-a" id="aaFcAnswer"></div>
+          <div class="aa-fc-hint" style="margin-top:8px;">নিচের বাটনে জানান: মনে আছে নাকি আবার পড়বেন</div>
+        </div>
+      </div>
+    </div>
+    <div class="aa-fc-actions">
+      <button class="aa-fc-btn review tap" onclick="rateFlashcard(false)">আবার পড়ব</button>
+      <button class="aa-fc-btn known tap" onclick="rateFlashcard(true)">মনে আছে</button>
+    </div>
+    <div class="aa-fc-foot">
+      <span id="aaFcMasteryStat">আয়ত্ত হয়েছে: ০</span>
+      <button class="mini-btn tap" onclick="nextFlashcard()">পরের কার্ড</button>
+    </div>
+  </div>
+</div>
+<!-- AA_V43_FLASHCARD_MODAL_END -->
 </body>
 </html>
